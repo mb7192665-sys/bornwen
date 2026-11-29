@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="file-name" content="index.html" />
+  <meta name="apple-mobile-web-app-title" content="index.html" />
+  <title>index.html — bornwen Store</title>
+  <style>
+    :root {
+      --bg: #FAF7F2;
+      --card: #FFFFFF;
+      --ink: #1E1A14;
+      --muted: #6E655A;
+      --gold: #C69C3A;
+      --gold-dark: #9E7722;
+      --line: #E8DEC8;
+      --ok: #1F7A4C;
+      --warn: #B26A00;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255,255,255,0.95);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand { font-size: 22px; font-weight: 800; color: var(--gold-dark); letter-spacing: 0.5px; }
+    .sub { font-size: 11px; color: var(--muted); }
+    .btn {
+      border: 1px solid var(--gold);
+      background: var(--gold);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn.light {
+      background: #fff;
+      color: var(--ink);
+      border-color: var(--line);
+    }
+    .container { max-width: 960px; margin: 0 auto; padding: 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .prod-img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #F3ECE0;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      margin-top: 6px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      background: #fff;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .pending { background: #FFF3DC; color: var(--warn); }
+    .paid { background: #E4F6EC; color: var(--ok); }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1E1A14;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      z-index: 99;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="brand">bornwen</div>
+      <div class="sub" id="syncStatus">Firebase से जुड़ रहा है...</div>
+    </div>
+    <button class="btn light" onclick="openOwnerModal()">Owner Panel</button>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <strong>COD या Online Payment (15–20% छूट)</strong>
+      <div class="sub" style="margin-top:4px;">सामान चुनें, ऑर्डर भेजें—पेमेंट वेरिफिकेशन के बाद मीशो पर ऑर्डर लगाया जा सकेगा।</div>
+      <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn light" onclick="setCat('सभी')">सभी</button>
+        <button class="btn light" onclick="setCat('कपड़े और कॉम्बो')">कपड़े और कॉम्बो</button>
+        <button class="btn light" onclick="setCat('पंखा व कूलर')">पंखा व कूलर</button>
+        <button class="btn light" onclick="setCat('घर व इलेक्ट्रॉनिक्स')">घर व इलेक्ट्रॉनिक्स</button>
+      </div>
+    </div>
+
+    <div id="productGrid" class="grid"></div>
+
+    <div class="card" id="orderBox" style="display:none; margin-top:16px;">
+      <h3 style="margin-top:0;">ऑर्डर भेजें — <span id="selProdName"></span></h3>
+      <label>ग्राहक का नाम</label>
+      <input id="custName" placeholder="पूरा नाम लिखें" />
+      <label>मोबाइल नंबर</label>
+      <input id="custPhone" placeholder="10 अंकों का नंबर" />
+      <label>पूरा पता व पिनकोड</label>
+      <textarea id="custAddr" rows="2" placeholder="मकान/गली, शहर, पिनकोड"></textarea>
+      <label>पेमेंट तरीका</label>
+      <select id="payMode">
+        <option value="Online Payment (18% छूट)">Online Payment (18% छूट)</option>
+        <option value="Cash on Delivery (COD)">Cash on Delivery (COD)</option>
+      </select>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" onclick="submitOrder()">ऑर्डर सबमिट करें</button>
+        <button class="btn light" onclick="document.getElementById('orderBox').style.display='none'">रद्द करें</button>
+      </div>
+    </div>
+
+    <div class="card" id="ownerPanel" style="display:none; border-color: var(--gold);">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0;">bornwen Owner Control Panel</h3>
+        <button class="btn light" onclick="closeOwner()">बंद करें</button>
+      </div>
+
+      <h4>नया प्रोडक्ट जोड़ें</h4>
+      <input id="pTitle" placeholder="प्रोडक्ट का नाम (जैसे Cotton Combo / Table Fan)" />
+      <input id="pCat" placeholder="श्रेणी (कपड़े और कॉम्बो / पंखा व कूलर / घर व इलेक्ट्रॉनिक्स)" />
+      <input id="pPrice" type="number" placeholder="कीमत (₹)" />
+      <input id="pDisc" type="number" placeholder="ऑनलाइन छूट % (जैसे 18)" value="18" />
+      <input id="pImg" placeholder="फ़ोटो का लिंक (URL) या खाली छोड़ें" />
+      <button class="btn" onclick="addProduct()">प्रोडक्ट लाइव करें</button>
+
+      <h4 style="margin-top:20px;">आए हुए ऑर्डर्स</h4>
+      <div id="ordersList"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const FILE_NAME = "index.html";
+    const DB_URL = "https://bornwen-52a31-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const OWNER_PIN = "1234";
+
+    let products = [];
+    let orders = [];
+    let activeCat = "सभी";
+    let selectedProduct = null;
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._t);
+      window._t = setTimeout(() => { el.style.display = "none"; }, 2600);
+    }
+
+    async function dbGet(path) {
+      const res = await fetch(`${DB_URL}/${path}.json`);
+      return res.json();
+    }
+
+    async function dbPost(path, data) {
+      const res = await fetch(`${DB_URL}/${path}.json`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      return res.json();
+    }
+
+    async function dbPatch(path, data) {
+      await fetch(`${DB_URL}/${path}.json`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+    }
+
+    async function loadCloudData() {
+      try {
+        const [pData, oData] = await Promise.all([dbGet("products"), dbGet("orders")]);
+        products = pData ? Object.entries(pData).map(([id, v]) => ({ id, ...v })) : [];
+        orders = oData ? Object.entries(oData).map(([id, v]) => ({ id, ...v })).reverse() : [];
+        document.getElementById("syncStatus").textContent = "Live Cloud Sync चालू है";
+        renderProducts();
+        renderOrders();
+      } catch (e) {
+        document.getElementById("syncStatus").textContent = "ऑफ़लाइन / नेटवर्क जांचें";
+      }
+    }
+
+    function setCat(cat) {
+      activeCat = cat;
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById("productGrid");
+      const list = activeCat === "सभी" ? products : products.filter(p => p.category === activeCat);
+      if (!list.length) {
+        grid.innerHTML = `<div class="card" style="grid-column:1/-1;">इस श्रेणी में अभी प्रोडक्ट नहीं है। Owner Panel से प्रोडक्ट जोड़ें।</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(p => {
+        const disc = Number(p.discount || 0);
+        const price = Number(p.price || 0);
+        const onlinePrice = Math.round(price * (1 - disc / 100));
+        return `
+          <div class="card" style="margin-bottom:0;">
+            <img class="prod-img" src="${p.image || 'https://via.placeholder.com/400x250?text=bornwen'}" alt="${p.title}" />
+            <div style="font-weight:700; margin-top:8px;">${p.title}</div>
+            <div class="sub">${p.category || 'General'}</div>
+            <div style="margin-top:6px;"><strong>COD: ₹${price}</strong> • <span style="color:var(--ok); font-weight:700;">Online: ₹${onlinePrice} (${disc}% छूट)</span></div>
+            <button class="btn" style="width:100%; margin-top:10px;" onclick='startOrder(${JSON.stringify(p).replace(/'/g, "&#39;")})'>ऑर्डर करें</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function startOrder(prod) {
+      selectedProduct = prod;
+      document.getElementById("selProdName").textContent = prod.title;
+      document.getElementById("orderBox").style.display = "block";
+      document.getElementById("orderBox").scrollIntoView({ behavior: "smooth" });
+    }
+
+    async function submitOrder() {
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const addr = document.getElementById("custAddr").value.trim();
+      const payMode = document.getElementById("payMode").value;
+      if (!name || !phone || !addr || !selectedProduct) {
+        toast("कृपया नाम, नंबर और पता भरें");
+        return;
+      }
+      await dbPost("orders", {
+        product: selectedProduct.title,
+        price: selectedProduct.price,
+        payMode,
+        name,
+        phone,
+        addr,
+        status: "Pending Verification",
+        createdAt: new Date().toLocaleString("hi-IN")
+      });
+      document.getElementById("custName").value = "";
+      document.getElementById("custPhone").value = "";
+      document.getElementById("custAddr").value = "";
+      document.getElementById("orderBox").style.display = "none";
+      toast("ऑर्डर दर्ज हो गया!");
+      loadCloudData();
+    }
+
+    function openOwnerModal() {
+      const pin = prompt("Owner PIN डालें (Default: 1234):");
+      if (pin === OWNER_PIN) {
+        document.getElementById("ownerPanel").style.display = "block";
+        document.getElementById("ownerPanel").scrollIntoView({ behavior: "smooth" });
+        renderOrders();
+      } else if (pin !== null) {
+        toast("गलत PIN!");
+      }
+    }
+
+    function closeOwner() {
+      document.getElementById("ownerPanel").style.display = "none";
+    }
+
+    async function addProduct() {
+      const title = document.getElementById("pTitle").value.trim();
+      const category = document.getElementById("pCat").value.trim() || "कपड़े और कॉम्बो";
+      const price = Number(document.getElementById("pPrice").value || 0);
+      const discount = Number(document.getElementById("pDisc").value || 0);
+      const image = document.getElementById("pImg").value.trim();
+      if (!title || !price) {
+        toast("प्रोडक्ट का नाम और कीमत डालें");
+        return;
+      }
+      await dbPost("products", { title, category, price, discount, image });
+      document.getElementById("pTitle").value = "";
+      document.getElementById("pPrice").value = "";
+      document.getElementById("pImg").value = "";
+      toast("प्रोडक्ट लाइव हो गया!");
+      loadCloudData();
+    }
+
+    async function markPaid(id) {
+      await dbPatch(`orders/${id}`, { status: "Paid Verified" });
+      toast("Paid Verified मार्क हो गया");
+      loadCloudData();
+    }
+
+    function copyForMeesho(o) {
+      const txt = `Product: ${o.product}
+Payment: ${o.payMode} (${o.status})
+Customer: ${o.name}
+Phone: ${o.phone}
+Address: ${o.addr}`;
+      navigator.clipboard?.writeText(txt);
+      toast("Meesho के लिए ऑर्डर कॉपी हो गया!");
+    }
+
+    function renderOrders() {
+      const box = document.getElementById("ordersList");
+      if (!box) return;
+      if (!orders.length) {
+        box.innerHTML = `<div class="sub">अभी कोई ऑर्डर नहीं आया है।</div>`;
+        return;
+      }
+      box.innerHTML = orders.map(o => `
+        <div class="card" style="padding:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>${o.product} — ₹${o.price}</strong>
+            <span class="badge ${o.status === 'Paid Verified' ? 'paid' : 'pending'}">${o.status}</span>
+          </div>
+          <div class="sub" style="margin-top:4px;">${o.payMode} • ${o.createdAt || ''}</div>
+          <div style="font-size:13px; margin-top:6px;">${o.name} (${o.phone})<br/>${o.addr}</div>
+          <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+            ${o.status !== 'Paid Verified' ? `<button class="btn" onclick="markPaid('${o.id}')">Paid Verified</button>` : ''}
+            <button class="btn light" onclick='copyForMeesho(${JSON.stringify(o).replace(/'/g, "&#39;")})'>Copy for Meesho</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    loadCloudData();
+    setInterval(loadCloudData, 8000);
+  </script>
+</body>
+</html>
