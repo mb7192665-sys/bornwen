@@ -1,0 +1,11 @@
+{
+  "name": "bornwen Store",
+  "short_name": "bornwen",
+  "description": "bornwen Store",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf7f2",
+  "theme_color": "#c69c3a",
+  "orientation": "any"
+}
