@@ -1,12 +1,12 @@
-
 <!DOCTYPE html>
 <html lang="hi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="file-name" content="index.html" />
-  <meta name="apple-mobile-web-app-title" content="index.html" />
-  <title>index.html — bornwen Store</title>
+  <meta name="apple-mobile-web-app-title" content="bornwen Store" />
+  <meta name="theme-color" content="#C69C3A" />
+  <title>bornwen Store</title>
   <link rel="manifest" href="./manifest.json">
   <style>
     :root {
@@ -360,9 +360,17 @@ Address: ${o.addr}`;
       `).join("");
     }
 
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((err) => {
+          console.log("SW registration failed:", err);
+        });
+      });
+    }
+
     loadCloudData();
     setInterval(loadCloudData, 8000);
   </script>
 </body>
-        </html>
-        
+                                  </html>
+          
