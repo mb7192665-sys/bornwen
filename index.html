@@ -19,6 +19,7 @@
       --line: #E8DEC8;
       --ok: #1F7A4C;
       --warn: #B26A00;
+      --soft: #FDF9F0;
     }
     * { box-sizing: border-box; }
     body {
@@ -31,7 +32,7 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(255,255,255,0.95);
+      background: rgba(255,255,255,0.96);
       border-bottom: 1px solid var(--line);
       padding: 12px 16px;
       display: flex;
@@ -45,7 +46,7 @@
       border: 1px solid var(--gold);
       background: var(--gold);
       color: #fff;
-      padding: 8px 12px;
+      padding: 9px 12px;
       border-radius: 10px;
       font-weight: 700;
       font-size: 13px;
@@ -56,7 +57,7 @@
       color: var(--ink);
       border-color: var(--line);
     }
-    .container { max-width: 960px; margin: 0 auto; padding: 16px; }
+    .container { max-width: 980px; margin: 0 auto; padding: 16px; }
     .card {
       background: var(--card);
       border: 1px solid var(--line);
@@ -66,15 +67,90 @@
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 14px;
+    }
+    .prod-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      margin-bottom: 0;
+    }
+    .main-img-wrap {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #F3ECE0;
+      border: 1px solid var(--line);
     }
     .prod-img {
       width: 100%;
-      height: 150px;
+      height: 210px;
       object-fit: cover;
-      border-radius: 10px;
+      display: block;
+    }
+    .disc-tag {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: var(--ok);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .thumb-strip {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .thumb-img {
+      width: 44px;
+      height: 44px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      flex-shrink: 0;
       background: #F3ECE0;
+    }
+    .thumb-img.active {
+      border-color: var(--gold-dark);
+    }
+    .price-row {
+      margin-top: 8px;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .online-price {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--ok);
+    }
+    .cod-price {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .pay-box {
+      background: var(--soft);
+      border: 1px dashed var(--gold);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .stat-bar {
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-bottom: 12px;
     }
     input, select, textarea {
       width: 100%;
@@ -121,8 +197,8 @@
 
   <div class="container">
     <div class="card">
-      <strong>COD या Online Payment (15–20% छूट)</strong>
-      <div class="sub" style="margin-top:4px;">सामान चुनें, ऑर्डर भेजें—पेमेंट वेरिफिकेशन के बाद मीशो पर ऑर्डर लगाया जा सकेगा।</div>
+      <strong>COD उपलब्ध • Online Payment (जल्द आ रहा है)</strong>
+      <div class="sub" style="margin-top:4px;">कॉम्बो और प्रोडक्ट की अलग-अलग फ़ोटो देखें, सामान चुनें और ऑर्डर भेजें।</div>
       <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn light" onclick="setCat('सभी')">सभी</button>
         <button class="btn light" onclick="setCat('कपड़े और कॉम्बो')">कपड़े और कॉम्बो</button>
@@ -135,6 +211,7 @@
 
     <div class="card" id="orderBox" style="display:none; margin-top:16px;">
       <h3 style="margin-top:0;">ऑर्डर भेजें — <span id="selProdName"></span></h3>
+      <div class="sub" id="selPriceInfo" style="margin-bottom:10px; font-size:13px;"></div>
       <label>ग्राहक का नाम</label>
       <input id="custName" placeholder="पूरा नाम लिखें" />
       <label>मोबाइल नंबर</label>
@@ -142,11 +219,17 @@
       <label>पूरा पता व पिनकोड</label>
       <textarea id="custAddr" rows="2" placeholder="मकान/गली, शहर, पिनकोड"></textarea>
       <label>पेमेंट तरीका</label>
-      <select id="payMode">
-        <option value="Online Payment (18% छूट)">Online Payment (18% छूट)</option>
+      <select id="payMode" onchange="togglePaymentBox()">
         <option value="Cash on Delivery (COD)">Cash on Delivery (COD)</option>
+        <option value="Online Payment (Pending Setup)">Online Payment (फिलहाल पेंडिंग / जल्द चालू होगा)</option>
       </select>
-      <div style="display:flex; gap:8px;">
+
+      <div id="onlinePayInfo" class="pay-box" style="display:none;">
+        <strong>Online Payment फिलहाल पेंडिंग है:</strong>
+        <div style="margin-top:4px;">अभी डायरेक्ट ऑनलाइन पेमेंट गेटवे/QR चालू नहीं किया गया है। आप चाहें तो <strong>Cash on Delivery (COD)</strong> चुन सकते हैं या ऑर्डर सबमिट कर सकते हैं—आपका Online Payment अनुरोध दर्ज कर लिया जाएगा।</div>
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn" onclick="submitOrder()">ऑर्डर सबमिट करें</button>
         <button class="btn light" onclick="document.getElementById('orderBox').style.display='none'">रद्द करें</button>
       </div>
@@ -158,12 +241,16 @@
         <button class="btn light" onclick="closeOwner()">बंद करें</button>
       </div>
 
-      <h4>नया प्रोडक्ट जोड़ें</h4>
-      <input id="pTitle" placeholder="प्रोडक्ट का नाम (जैसे Cotton Combo / Table Fan)" />
+      <div id="onlineAttemptStats" class="stat-bar" style="margin-top:14px;">
+        Online Payment प्रयास: लोड हो रहा है...
+      </div>
+
+      <h4>नया प्रोडक्ट जोड़ें (4–8 फ़ोटो के साथ)</h4>
+      <input id="pTitle" placeholder="प्रोडक्ट का नाम (जैसे Shirt + Pant Combo)" />
       <input id="pCat" placeholder="श्रेणी (कपड़े और कॉम्बो / पंखा व कूलर / घर व इलेक्ट्रॉनिक्स)" />
-      <input id="pPrice" type="number" placeholder="कीमत (₹)" />
+      <input id="pPrice" type="number" placeholder="COD / मूल कीमत (₹)" />
       <input id="pDisc" type="number" placeholder="ऑनलाइन छूट % (जैसे 18)" value="18" />
-      <input id="pImg" placeholder="फ़ोटो का लिंक (URL) या खाली छोड़ें" />
+      <textarea id="pImgs" rows="3" placeholder="4 से 8 फ़ोटो के लिंक (URL) कॉमा (,) या नई लाइन से अलग करके डालें—जैसे आगे, पीछे, साइड और कॉम्बो की फ़ोटो"></textarea>
       <button class="btn" onclick="addProduct()">प्रोडक्ट लाइव करें</button>
 
       <h4 style="margin-top:20px;">आए हुए ऑर्डर्स</h4>
@@ -231,6 +318,22 @@
       renderProducts();
     }
 
+    function getProductImages(p) {
+      if (Array.isArray(p.images) && p.images.length) return p.images;
+      if (p.image) return [p.image];
+      return ["https://via.placeholder.com/400x250?text=bornwen"];
+    }
+
+    function changeCardPhoto(prodId, imgUrl, thumbEl) {
+      const mainImg = document.getElementById(`main-img-${prodId}`);
+      if (mainImg) mainImg.src = imgUrl;
+      const card = thumbEl.closest(".prod-card");
+      if (card) {
+        card.querySelectorAll(".thumb-img").forEach(t => t.classList.remove("active"));
+        thumbEl.classList.add("active");
+      }
+    }
+
     function renderProducts() {
       const grid = document.getElementById("productGrid");
       const list = activeCat === "सभी" ? products : products.filter(p => p.category === activeCat);
@@ -242,22 +345,52 @@
         const disc = Number(p.discount || 0);
         const price = Number(p.price || 0);
         const onlinePrice = Math.round(price * (1 - disc / 100));
+        const imgs = getProductImages(p);
+        const thumbsHtml = imgs.length > 1
+          ? `<div class="thumb-strip">${imgs.map((url, idx) => `<img class="thumb-img ${idx === 0 ? 'active' : ''}" src="${url}" alt="${p.title} ${idx + 1}" onclick="changeCardPhoto('${p.id}', '${url.replace(/'/g, "&#39;")}', this)" />`).join("")}</div>`
+          : "";
+
         return `
-          <div class="card" style="margin-bottom:0;">
-            <img class="prod-img" src="${p.image || 'https://via.placeholder.com/400x250?text=bornwen'}" alt="${p.title}" />
-            <div style="font-weight:700; margin-top:8px;">${p.title}</div>
-            <div class="sub">${p.category || 'General'}</div>
-            <div style="margin-top:6px;"><strong>COD: ₹${price}</strong> • <span style="color:var(--ok); font-weight:700;">Online: ₹${onlinePrice} (${disc}% छूट)</span></div>
-            <button class="btn" style="width:100%; margin-top:10px;" onclick='startOrder(${JSON.stringify(p).replace(/'/g, "&#39;")})'>ऑर्डर करें</button>
+          <div class="card prod-card">
+            <div>
+              <div class="main-img-wrap">
+                ${disc > 0 ? `<span class="disc-tag">${disc}% छूट</span>` : ""}
+                <img id="main-img-${p.id}" class="prod-img" src="${imgs[0]}" alt="${p.title}" />
+              </div>
+              ${thumbsHtml}
+              <div style="font-weight:700; font-size:15px; margin-top:10px;">${p.title}</div>
+              <div class="sub">${p.category || 'General'} • ${imgs.length} फ़ोटो</div>
+              <div class="price-row">
+                <span class="online-price">Online: ₹${onlinePrice}</span>
+                <span class="cod-price">COD: ₹${price}</span>
+              </div>
+            </div>
+            <button class="btn" style="width:100%; margin-top:12px;" onclick='startOrder(${JSON.stringify(p).replace(/'/g, "&#39;")})'>ऑर्डर करें</button>
           </div>
         `;
       }).join("");
     }
 
+    function togglePaymentBox() {
+      const mode = document.getElementById("payMode").value;
+      const box = document.getElementById("onlinePayInfo");
+      const isOnline = mode.includes("Online Payment");
+      box.style.display = isOnline ? "block" : "none";
+      if (isOnline) {
+        toast("Online Payment का विकल्प चुना गया");
+      }
+    }
+
     function startOrder(prod) {
       selectedProduct = prod;
+      const disc = Number(prod.discount || 0);
+      const price = Number(prod.price || 0);
+      const onlinePrice = Math.round(price * (1 - disc / 100));
       document.getElementById("selProdName").textContent = prod.title;
+      document.getElementById("selPriceInfo").textContent = `COD कीमत: ₹${price} | Online कीमत (जल्द): ₹${onlinePrice} (${disc}% छूट)`;
+      document.getElementById("payMode").value = "Cash on Delivery (COD)";
       document.getElementById("orderBox").style.display = "block";
+      togglePaymentBox();
       document.getElementById("orderBox").scrollIntoView({ behavior: "smooth" });
     }
 
@@ -266,6 +399,8 @@
       const phone = document.getElementById("custPhone").value.trim();
       const addr = document.getElementById("custAddr").value.trim();
       const payMode = document.getElementById("payMode").value;
+      const onlineRequested = payMode.includes("Online Payment");
+
       if (!name || !phone || !addr || !selectedProduct) {
         toast("कृपया नाम, नंबर और पता भरें");
         return;
@@ -274,6 +409,7 @@
         product: selectedProduct.title,
         price: selectedProduct.price,
         payMode,
+        onlineRequested,
         name,
         phone,
         addr,
@@ -308,15 +444,28 @@
       const category = document.getElementById("pCat").value.trim() || "कपड़े और कॉम्बो";
       const price = Number(document.getElementById("pPrice").value || 0);
       const discount = Number(document.getElementById("pDisc").value || 0);
-      const image = document.getElementById("pImg").value.trim();
+      const rawImgs = document.getElementById("pImgs").value || "";
+      const images = rawImgs
+        .split(/[\n,]+/)
+        .map(s => s.trim())
+        .filter(Boolean)
+        .slice(0, 8);
+
       if (!title || !price) {
         toast("प्रोडक्ट का नाम और कीमत डालें");
         return;
       }
-      await dbPost("products", { title, category, price, discount, image });
+      await dbPost("products", {
+        title,
+        category,
+        price,
+        discount,
+        images,
+        image: images[0] || ""
+      });
       document.getElementById("pTitle").value = "";
       document.getElementById("pPrice").value = "";
-      document.getElementById("pImg").value = "";
+      document.getElementById("pImgs").value = "";
       toast("प्रोडक्ट लाइव हो गया!");
       loadCloudData();
     }
@@ -338,6 +487,12 @@ Address: ${o.addr}`;
     }
 
     function renderOrders() {
+      const statBox = document.getElementById("onlineAttemptStats");
+      const onlineCount = orders.filter(o => o.onlineRequested || String(o.payMode || "").includes("Online Payment")).length;
+      if (statBox) {
+        statBox.innerHTML = `<strong>Online Payment चुनाव/प्रयास:</strong> कुल <strong>${onlineCount}</strong> ऑर्डर्स में ग्राहक ने Online Payment चुना (कुल ऑर्डर: ${orders.length})`;
+      }
+
       const box = document.getElementById("ordersList");
       if (!box) return;
       if (!orders.length) {
@@ -372,5 +527,5 @@ Address: ${o.addr}`;
     setInterval(loadCloudData, 8000);
   </script>
 </body>
-                                  </html>
-          
+  </html>
+        
