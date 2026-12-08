@@ -678,7 +678,104 @@ Address: ${o.addr}`;
         });
       });
     }
+    function processUrlToBornwen(url) {
+      return new Promise((resolve) => {
+        if (!url.startsWith("http")) {
+          resolve(url);
+          return;
+        }
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          try {
+            const cropX = Math.round(img.width * 0.08);
+            const cropW = Math.max(1, Math.round(img.width * 0.84));
+            const cropY = Math.round(img.height * 0.16);
+            const cropH = Math.max(1, Math.round(img.height * 0.56));
 
+            const sCan = document.createElement("canvas");
+            sCan.width = 120; sCan.height = 144;
+            const sCtx = sCan.getContext("2d");
+            sCtx.drawImage(img, cropX, cropY, cropW, cropH, 0, 0, 120, 144);
+            const theme = getDominantThemeColor(sCtx, 120, 144);
+
+            const outW = 600, outH = 720, pad = 24, bottomBarH = 56;
+            const canvas = document.createElement("canvas");
+            canvas.width = outW; canvas.height = outH;
+            const ctx = canvas.getContext("2d");
+
+            const grad = ctx.createLinearGradient(0, 0, outW, outH);
+            grad.addColorStop(0, `rgb(${theme.r}, ${theme.g}, ${theme.b})`);
+            grad.addColorStop(1, `rgb(${Math.max(12, theme.r - 22)}, ${Math.max(12, theme.g - 22)}, ${Math.max(12, theme.b - 22)})`);
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, outW, outH);
+
+            const availW = outW - pad * 2;
+            const availH = outH - pad * 2 - bottomBarH;
+            const scale = Math.min(availW / cropW, availH / cropH);
+            const drawW = Math.round(cropW * scale);
+            const drawH = Math.round(cropH * scale);
+            const drawX = Math.round((outW - drawW) / 2);
+            const drawY = Math.round(pad + (availH - drawH) / 2);
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.roundRect(drawX, drawY, drawW, drawH, 16);
+            ctx.clip();
+            ctx.drawImage(img, cropX, cropY, cropW, cropH, drawX, drawY, drawW, drawH);
+            ctx.restore();
+
+            const titleVal = (document.getElementById("pTitle")?.value || "").trim();
+            const itemLabel = titleVal ? `${titleVal} • bornwen` : "bornwen Collection";
+            ctx.fillStyle = "rgba(20, 17, 13, 0.86)";
+            ctx.fillRect(0, outH - bottomBarH, outW, bottomBarH);
+            ctx.fillStyle = "#F5D78E";
+            ctx.font = "bold 18px system-ui, -apple-system, sans-serif";
+            ctx.textAlign = "left";
+            ctx.fillText("bornwen", 20, outH - 22);
+            ctx.fillStyle = "#FFFFFF";
+            ctx.font = "600 14px system-ui, -apple-system, sans-serif";
+            ctx.textAlign = "right";
+            ctx.fillText(itemLabel.slice(0, 34), outW - 20, outH - 23);
+
+            resolve(canvas.toDataURL("image/jpeg", 0.72));
+          } catch (e) {
+            resolve(url);
+          }
+        };
+        img.onerror = () => resolve(url);
+        img.src = url;
+      });
+    }
+
+    async function autoFormatPastedLinks() {
+      const box = document.getElementById("pImgs");
+      const raw = (box.value || "").split(/[\n,]+/).map(s => s.trim()).filter(Boolean).slice(0, 8);
+      if (!raw.length) {
+        toast("पहले लिंक पेस्ट करें");
+        return;
+      }
+      toast("लिंक को bornwen स्टाइल में सेट किया जा रहा है...");
+      const out = [];
+      for (const link of raw) {
+        out.push(await processUrlToBornwen(link));
+      }
+      box.value = out.join("\n");
+      toast("फ़ोटो bornwen स्टाइल में सेट हो गए!");
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const clearBtn = document.querySelector('button[onclick="clearPhotoLinks()"]');
+      if (clearBtn && !document.querySelector('button[onclick="autoFormatPastedLinks()"]')) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn light";
+        b.textContent = "लिंक को bornwen स्टाइल में सेट करें";
+        b.setAttribute("onclick", "autoFormatPastedLinks()");
+        clearBtn.insertAdjacentElement("afterend", b);
+      }
+    });
+    
     loadCloudData();
     setInterval(loadCloudData, 8000);
   </script>
