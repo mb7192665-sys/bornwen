@@ -245,12 +245,20 @@
         Online Payment प्रयास: लोड हो रहा है...
       </div>
 
-      <h4>नया प्रोडक्ट जोड़ें (4–8 फ़ोटो के साथ)</h4>
+      <h4>नया प्रोडक्ट जोड़ें (1–8 फ़ोटो के साथ)</h4>
       <input id="pTitle" placeholder="प्रोडक्ट का नाम (जैसे Shirt + Pant Combo)" />
       <input id="pCat" placeholder="श्रेणी (कपड़े और कॉम्बो / पंखा व कूलर / घर व इलेक्ट्रॉनिक्स)" />
       <input id="pPrice" type="number" placeholder="COD / मूल कीमत (₹)" />
       <input id="pDisc" type="number" placeholder="ऑनलाइन छूट % (जैसे 18)" value="18" />
-      <textarea id="pImgs" rows="3" placeholder="4 से 8 फ़ोटो के लिंक (URL) कॉमा (,) या नई लाइन से अलग करके डालें—जैसे आगे, पीछे, साइड और कॉम्बो की फ़ोटो"></textarea>
+
+      <label style="display:block; margin-top:4px;">फ़ोन से फ़ोटो चुनें (लिंक अपने आप तैयार व कॉपी होगा)</label>
+      <input id="photoPicker" type="file" accept="image/*" multiple onchange="handleAutoPhotoLinks(event)" />
+
+      <textarea id="pImgs" rows="3" placeholder="फ़ोटो चुनते ही लिंक यहाँ अपने आप आ जाएगा (या आप यहाँ लिंक पेस्ट भी कर सकते हैं)"></textarea>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <button class="btn light" type="button" onclick="copyPhotoLinks()">लिंक कॉपी करें</button>
+        <button class="btn light" type="button" onclick="clearPhotoLinks()">लिंक साफ़ करें</button>
+      </div>
       <button class="btn" onclick="addProduct()">प्रोडक्ट लाइव करें</button>
 
       <h4 style="margin-top:20px;">आए हुए ऑर्डर्स</h4>
@@ -276,6 +284,68 @@
       el.style.display = "block";
       clearTimeout(window._t);
       window._t = setTimeout(() => { el.style.display = "none"; }, 2600);
+    }
+
+    function compressImageToDataUrl(file, maxWidth = 600, quality = 0.68) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleAutoPhotoLinks(event) {
+      const files = Array.from(event.target.files || []).slice(0, 8);
+      if (!files.length) return;
+      toast("फ़ोटो लिंक तैयार हो रहा है...");
+      try {
+        const generated = [];
+        for (const f of files) {
+          const dataUrl = await compressImageToDataUrl(f);
+          generated.push(dataUrl);
+        }
+        const box = document.getElementById("pImgs");
+        const existing = (box.value || "")
+          .split(/[\n,]+/)
+          .map(s => s.trim())
+          .filter(Boolean);
+        const merged = existing.concat(generated).slice(0, 8);
+        box.value = merged.join("\n");
+        navigator.clipboard?.writeText(box.value);
+        toast(`${generated.length} फ़ोटो के लिंक तैयार व कॉपी हो गए!`);
+      } catch (e) {
+        toast("फ़ोटो लिंक बनाने में समस्या आई");
+      }
+      event.target.value = "";
+    }
+
+    function copyPhotoLinks() {
+      const val = document.getElementById("pImgs").value.trim();
+      if (!val) {
+        toast("कॉपी करने के लिए कोई लिंक नहीं है");
+        return;
+      }
+      navigator.clipboard?.writeText(val);
+      toast("लिंक कॉपी हो गया!");
+    }
+
+    function clearPhotoLinks() {
+      document.getElementById("pImgs").value = "";
+      toast("लिंक बॉक्स खाली कर दिया गया");
     }
 
     async function dbGet(path) {
@@ -500,32 +570,4 @@ Address: ${o.addr}`;
         return;
       }
       box.innerHTML = orders.map(o => `
-        <div class="card" style="padding:12px;">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong>${o.product} — ₹${o.price}</strong>
-            <span class="badge ${o.status === 'Paid Verified' ? 'paid' : 'pending'}">${o.status}</span>
-          </div>
-          <div class="sub" style="margin-top:4px;">${o.payMode} • ${o.createdAt || ''}</div>
-          <div style="font-size:13px; margin-top:6px;">${o.name} (${o.phone})<br/>${o.addr}</div>
-          <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
-            ${o.status !== 'Paid Verified' ? `<button class="btn" onclick="markPaid('${o.id}')">Paid Verified</button>` : ''}
-            <button class="btn light" onclick='copyForMeesho(${JSON.stringify(o).replace(/'/g, "&#39;")})'>Copy for Meesho</button>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch((err) => {
-          console.log("SW registration failed:", err);
-        });
-      });
-    }
-
-    loadCloudData();
-    setInterval(loadCloudData, 8000);
-  </script>
-</body>
-  </html>
-        
+        <d
