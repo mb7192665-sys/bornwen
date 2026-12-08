@@ -555,8 +555,7 @@ Address: ${o.addr}`;
       navigator.clipboard?.writeText(txt);
       toast("Meesho के लिए ऑर्डर कॉपी हो गया!");
     }
-
-    function renderOrders() {
+      function renderOrders() {
       const statBox = document.getElementById("onlineAttemptStats");
       const onlineCount = orders.filter(o => o.onlineRequested || String(o.payMode || "").includes("Online Payment")).length;
       if (statBox) {
@@ -570,4 +569,31 @@ Address: ${o.addr}`;
         return;
       }
       box.innerHTML = orders.map(o => `
-        <d
+        <div class="card" style="padding:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>${o.product} — ₹${o.price}</strong>
+            <span class="badge ${o.status === 'Paid Verified' ? 'paid' : 'pending'}">${o.status}</span>
+          </div>
+          <div class="sub" style="margin-top:4px;">${o.payMode} • ${o.createdAt || ''}</div>
+          <div style="font-size:13px; margin-top:6px;">${o.name} (${o.phone})<br/>${o.addr}</div>
+          <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+            ${o.status !== 'Paid Verified' ? `<button class="btn" onclick="markPaid('${o.id}')">Paid Verified</button>` : ''}
+            <button class="btn light" onclick='copyForMeesho(${JSON.stringify(o).replace(/'/g, "&#39;")})'>Copy for Meesho</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((err) => {
+          console.log("SW registration failed:", err);
+        });
+      });
+    }
+
+    loadCloudData();
+    setInterval(loadCloudData, 8000);
+  </script>
+</body>
+</html>
