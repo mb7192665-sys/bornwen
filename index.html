@@ -85,8 +85,10 @@
     }
     .prod-img {
       width: 100%;
-      height: 220px;
+      height: 235px;
       object-fit: cover;
+      object-position: center 42%;
+      transform: scale(1.18);
       display: block;
     }
     .disc-tag {
@@ -99,18 +101,20 @@
       font-weight: 700;
       padding: 3px 8px;
       border-radius: 999px;
+      z-index: 2;
     }
     .brand-stamp {
       position: absolute;
       top: 8px;
       right: 8px;
-      background: rgba(30,26,20,0.82);
+      background: rgba(30,26,20,0.85);
       color: #F7DF9C;
       font-size: 10px;
       font-weight: 800;
       letter-spacing: 0.6px;
       padding: 3px 8px;
       border-radius: 999px;
+      z-index: 2;
     }
     .thumb-strip {
       display: flex;
@@ -164,6 +168,24 @@
       font-size: 13px;
       margin-bottom: 12px;
     }
+    .order-prev-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+    .order-prev-img {
+      width: 56px;
+      height: 56px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      flex-shrink: 0;
+    }
     input, select, textarea {
       width: 100%;
       padding: 10px;
@@ -210,7 +232,7 @@
   <div class="container">
     <div class="card">
       <strong>bornwen Store • COD उपलब्ध • Online Payment (जल्द आ रहा है)</strong>
-      <div class="sub" style="margin-top:4px;">कॉम्बो और प्रोडक्ट की अलग-अलग फ़ोटो देखें, सामान चुनें और ऑर्डर भेजें।</div>
+      <div class="sub" style="margin-top:4px;">कॉम्बो और प्रोडक्ट की अलग-अलग फ़ोटो व बंडल देखें, साइज/ऑप्शन चुनें और ऑर्डर भेजें।</div>
       <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn light" onclick="setCat('सभी')">सभी</button>
         <button class="btn light" onclick="setCat('कपड़े और कॉम्बो')">कपड़े और कॉम्बो</button>
@@ -220,15 +242,41 @@
     </div>
 
     <div id="productGrid" class="grid"></div>
-        <div class="card" id="orderBox" style="display:none; margin-top:16px;">
+          <div class="card" id="orderBox" style="display:none; margin-top:16px;">
       <h3 style="margin-top:0;">ऑर्डर भेजें — <span id="selProdName"></span></h3>
       <div class="sub" id="selPriceInfo" style="margin-bottom:10px; font-size:13px;"></div>
+
+      <div class="order-prev-wrap">
+        <img id="orderPreviewImg" class="order-prev-img" src="" alt="Selected Item" />
+        <div>
+          <div style="font-size:13px; font-weight:700;" id="selBundleLabel">चुना गया बंडल / फ़ोटो #1</div>
+          <div class="sub" id="selImgUrlText" style="word-break:break-all;"></div>
+        </div>
+      </div>
+
+      <label>बंडल / रंग / फ़ोटो विकल्प (कार्ड से भी बदल सकते हैं)</label>
+      <select id="custBundle" onchange="syncBundleFromSelect()">
+        <option value="फ़ोटो / बंडल #1">फ़ोटो / बंडल #1</option>
+      </select>
+
+      <label>साइज चुनें (कपड़ों/कॉम्बो के लिए)</label>
+      <select id="custSize">
+        <option value="Free Size">Free Size</option>
+        <option value="S">S</option>
+        <option value="M">M</option>
+        <option value="L">L</option>
+        <option value="XL">XL</option>
+        <option value="XXL">XXL</option>
+        <option value="Combo Pack">Combo Pack</option>
+      </select>
+
       <label>ग्राहक का नाम</label>
       <input id="custName" placeholder="पूरा नाम लिखें" />
       <label>मोबाइल नंबर</label>
       <input id="custPhone" placeholder="10 अंकों का नंबर" />
       <label>पूरा पता व पिनकोड</label>
       <textarea id="custAddr" rows="2" placeholder="मकान/गली, शहर, पिनकोड"></textarea>
+
       <label>पेमेंट तरीका</label>
       <select id="payMode" onchange="togglePaymentBox()">
         <option value="Cash on Delivery (COD)">Cash on Delivery (COD)</option>
@@ -237,7 +285,7 @@
 
       <div id="onlinePayInfo" class="pay-box" style="display:none;">
         <strong>Online Payment फिलहाल पेंडिंग है:</strong>
-        <div style="margin-top:4px;">अभी डायरेक्ट ऑनलाइन पेमेंट गेटवे/QR चालू नहीं किया गया है। आप चाहें तो <strong>Cash on Delivery (COD)</strong> चुन सकते हैं या ऑर्डर सबमिट कर सकते हैं—आपका Online Payment अनुरोध दर्ज कर लिया जाएगा।</div>
+        <div style="margin-top:4px;">अभी डायरेक्ट ऑनलाइन पेमेंट गेटवे/QR चालू नहीं किया गया है। आप चाहें तो <strong>Cash on Delivery (COD)</strong> चुन सकते हैं या ऑर्डर सबमिट कर सकते हैं—आपका Online Payment अनुरोध दर्ज कर लिया जाएगा ताकि हम जल्द चालू कर सकें।</div>
       </div>
 
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -256,17 +304,16 @@
         Online Payment प्रयास: लोड हो रहा है...
       </div>
 
-      <h4>नया प्रोडक्ट जोड़ें (1–8 फ़ोटो के साथ)</h4>
-      <input id="pTitle" placeholder="प्रोडक्ट / आइटम का नाम (जैसे Hoodie या Baggy Pant)" />
+      <h4>नया प्रोडक्ट जोड़ें (1–8 फ़ोटो लिंक के साथ)</h4>
+      <input id="pTitle" placeholder="प्रोडक्ट / आइटम का नाम (जैसे 4-Hoodie Combo या Baggy Pant)" />
       <input id="pCat" placeholder="श्रेणी (कपड़े और कॉम्बो / पंखा व कूलर / घर व इलेक्ट्रॉनिक्स)" />
       <input id="pPrice" type="number" placeholder="COD / मूल कीमत (₹)" />
       <input id="pDisc" type="number" placeholder="ऑनलाइन छूट % (जैसे 18)" value="18" />
 
-      <label style="display:block; margin-top:4px;">स्क्रीनशॉट चुनें (फालतू हिस्सा कटकर bornwen और मैचिंग बैकग्राउंड के साथ लिंक अपने आप तैयार होगा)</label>
-      <input id="photoPicker" type="file" accept="image/*" multiple onchange="handleAutoPhotoLinks(event)" />
-
-      <textarea id="pImgs" rows="3" placeholder="फ़ोटो चुनते ही लिंक यहाँ अपने आप आ जाएगा (या आप यहाँ लिंक पेस्ट भी कर सकते हैं)"></textarea>
+      <label style="display:block; margin-top:4px;">फ़ोटो लिंक डालें (हर लाइन में 1 छोटा लिंक — 4 या 5 बंडल हों तो 4–5 लिंक डालें)</label>
+      <textarea id="pImgs" rows="4" placeholder="यहाँ अपनी फ़ोटो का छोटा https:// लिंक पेस्ट करें (एक लाइन में एक लिंक)"></textarea>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <button class="btn light" type="button" onclick="autoFormatPastedLinks()">लिंक साफ़ व सेट करें</button>
         <button class="btn light" type="button" onclick="copyPhotoLinks()">लिंक कॉपी करें</button>
         <button class="btn light" type="button" onclick="clearPhotoLinks()">लिंक साफ़ करें</button>
       </div>
@@ -278,8 +325,7 @@
   </div>
 
   <div class="toast" id="toast"></div>
-
-  <script>
+    <script>
     const FILE_NAME = "index.html";
     const DB_URL = "https://bornwen-52a31-default-rtdb.asia-southeast1.firebasedatabase.app";
     const OWNER_PIN = "1234";
@@ -297,125 +343,23 @@
       window._t = setTimeout(() => { el.style.display = "none"; }, 2600);
     }
 
-    function getDominantThemeColor(ctx, w, h) {
-      const data = ctx.getImageData(0, 0, w, h).data;
-      let rSum = 0, gSum = 0, bSum = 0, count = 0;
-      for (let y = Math.floor(h * 0.25); y < Math.floor(h * 0.75); y += 6) {
-        for (let x = Math.floor(w * 0.25); x < Math.floor(w * 0.75); x += 6) {
-          const idx = (y * w + x) * 4;
-          const r = data[idx], g = data[idx + 1], b = data[idx + 2];
-          const brightness = (r + g + b) / 3;
-          if (brightness > 25 && brightness < 235) {
-            rSum += r; gSum += g; bSum += b; count++;
-          }
-        }
-      }
-      if (!count) return { r: 35, g: 32, b: 28, isDark: true };
-      const r = Math.round(rSum / count);
-      const g = Math.round(gSum / count);
-      const b = Math.round(bSum / count);
-      const isDark = ((r * 0.299 + g * 0.587 + b * 0.114) < 128);
-      return {
-        r: Math.max(18, Math.min(235, Math.round(r * (isDark ? 0.55 : 0.78)))),
-        g: Math.max(18, Math.min(235, Math.round(g * (isDark ? 0.55 : 0.78)))),
-        b: Math.max(18, Math.min(235, Math.round(b * (isDark ? 0.55 : 0.78)))),
-        isDark
-      };
+    function cleanLinksList(rawText) {
+      return (rawText || "")
+        .split(/[\n,]+/)
+        .map(s => s.trim())
+        .filter(Boolean)
+        .slice(0, 8);
     }
 
-    function compressImageToDataUrl(file, outW = 600, outH = 720, quality = 0.72) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const img = new Image();
-          img.onload = () => {
-            const cropX = Math.round(img.width * 0.08);
-            const cropW = Math.max(1, Math.round(img.width * 0.84));
-            const cropY = Math.round(img.height * 0.16);
-            const cropH = Math.max(1, Math.round(img.height * 0.56));
-
-            const sampleCanvas = document.createElement("canvas");
-            sampleCanvas.width = 120;
-            sampleCanvas.height = 144;
-            const sCtx = sampleCanvas.getContext("2d");
-            sCtx.drawImage(img, cropX, cropY, cropW, cropH, 0, 0, 120, 144);
-            const theme = getDominantThemeColor(sCtx, 120, 144);
-
-            const canvas = document.createElement("canvas");
-            canvas.width = outW;
-            canvas.height = outH;
-            const ctx = canvas.getContext("2d");
-
-            const grad = ctx.createLinearGradient(0, 0, outW, outH);
-            grad.addColorStop(0, `rgb(${theme.r}, ${theme.g}, ${theme.b})`);
-            grad.addColorStop(1, `rgb(${Math.max(12, theme.r - 22)}, ${Math.max(12, theme.g - 22)}, ${Math.max(12, theme.b - 22)})`);
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, outW, outH);
-
-            const pad = 24;
-            const bottomBarH = 56;
-            const availW = outW - pad * 2;
-            const availH = outH - pad * 2 - bottomBarH;
-            const scale = Math.min(availW / cropW, availH / cropH);
-            const drawW = Math.round(cropW * scale);
-            const drawH = Math.round(cropH * scale);
-            const drawX = Math.round((outW - drawW) / 2);
-            const drawY = Math.round(pad + (availH - drawH) / 2);
-
-            ctx.save();
-            ctx.beginPath();
-            ctx.roundRect(drawX, drawY, drawW, drawH, 16);
-            ctx.clip();
-            ctx.drawImage(img, cropX, cropY, cropW, cropH, drawX, drawY, drawW, drawH);
-            ctx.restore();
-
-            const titleVal = (document.getElementById("pTitle")?.value || "").trim();
-            const itemLabel = titleVal ? `${titleVal} • bornwen` : "bornwen Collection";
-            ctx.fillStyle = "rgba(20, 17, 13, 0.86)";
-            ctx.fillRect(0, outH - bottomBarH, outW, bottomBarH);
-
-            ctx.fillStyle = "#F5D78E";
-            ctx.font = "bold 18px system-ui, -apple-system, sans-serif";
-            ctx.textAlign = "left";
-            ctx.fillText("bornwen", 20, outH - 22);
-
-            ctx.fillStyle = "#FFFFFF";
-            ctx.font = "600 14px system-ui, -apple-system, sans-serif";
-            ctx.textAlign = "right";
-            ctx.fillText(itemLabel.slice(0, 34), outW - 20, outH - 23);
-
-            resolve(canvas.toDataURL("image/jpeg", quality));
-          };
-          img.onerror = reject;
-          img.src = reader.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-      async function handleAutoPhotoLinks(event) {
-      const files = Array.from(event.target.files || []).slice(0, 8);
-      if (!files.length) return;
-      toast("bornwen स्टाइल में फ़ोटो लिंक तैयार हो रहा है...");
-      try {
-        const generated = [];
-        for (const f of files) {
-          const dataUrl = await compressImageToDataUrl(f);
-          generated.push(dataUrl);
-        }
-        const box = document.getElementById("pImgs");
-        const existing = (box.value || "")
-          .split(/[\n,]+/)
-          .map(s => s.trim())
-          .filter(Boolean);
-        const merged = existing.concat(generated).slice(0, 8);
-        box.value = merged.join("\n");
-        navigator.clipboard?.writeText(box.value);
-        toast(`${generated.length} फ़ोटो तैयार व कॉपी हो गए!`);
-      } catch (e) {
-        toast("फ़ोटो लिंक बनाने में समस्या आई");
+    function autoFormatPastedLinks() {
+      const box = document.getElementById("pImgs");
+      const links = cleanLinksList(box.value);
+      if (!links.length) {
+        toast("पहले फ़ोटो लिंक पेस्ट करें");
+        return;
       }
-      event.target.value = "";
+      box.value = links.join("\n");
+      toast(`${links.length} लिंक व्यवस्थित हो गए!`);
     }
 
     function copyPhotoLinks() {
@@ -479,14 +423,46 @@
       return ["https://via.placeholder.com/400x250?text=bornwen"];
     }
 
-    function changeCardPhoto(prodId, imgUrl, thumbEl) {
+    function changeCardPhoto(prodId, imgUrl, idx, thumbEl) {
       const mainImg = document.getElementById(`main-img-${prodId}`);
       if (mainImg) mainImg.src = imgUrl;
-      const card = thumbEl.closest(".prod-card");
+      const card = thumbEl ? thumbEl.closest(".prod-card") : null;
       if (card) {
+        card.dataset.selectedImg = imgUrl;
+        card.dataset.selectedIdx = String(idx || 0);
         card.querySelectorAll(".thumb-img").forEach(t => t.classList.remove("active"));
-        thumbEl.classList.add("active");
+        if (thumbEl) thumbEl.classList.add("active");
       }
+      if (selectedProduct && selectedProduct.id === prodId) {
+        selectedProduct.selectedImage = imgUrl;
+        selectedProduct.selectedBundle = `फ़ोटो / बंडल #${Number(idx || 0) + 1}`;
+        updateOrderPreviewUI();
+      }
+    }
+
+    function updateOrderPreviewUI() {
+      if (!selectedProduct) return;
+      const imgEl = document.getElementById("orderPreviewImg");
+      const lblEl = document.getElementById("selBundleLabel");
+      const urlEl = document.getElementById("selImgUrlText");
+      const selEl = document.getElementById("custBundle");
+      if (imgEl) imgEl.src = selectedProduct.selectedImage || "";
+      if (lblEl) lblEl.textContent = `चुना गया: ${selectedProduct.selectedBundle || "फ़ोटो / बंडल #1"}`;
+      if (urlEl) urlEl.textContent = selectedProduct.selectedImage || "";
+      if (selEl && selectedProduct.selectedBundle) {
+        selEl.value = selectedProduct.selectedBundle;
+      }
+    }
+
+    function syncBundleFromSelect() {
+      if (!selectedProduct) return;
+      const selEl = document.getElementById("custBundle");
+      const imgs = selectedProduct._imgs || getProductImages(selectedProduct);
+      const idx = Math.max(0, selEl.selectedIndex);
+      const chosenUrl = imgs[idx] || imgs[0] || "";
+      selectedProduct.selectedBundle = selEl.value;
+      selectedProduct.selectedImage = chosenUrl;
+      updateOrderPreviewUI();
     }
 
     function renderProducts() {
@@ -502,11 +478,11 @@
         const onlinePrice = Math.round(price * (1 - disc / 100));
         const imgs = getProductImages(p);
         const thumbsHtml = imgs.length > 1
-          ? `<div class="thumb-strip">${imgs.map((url, idx) => `<img class="thumb-img ${idx === 0 ? 'active' : ''}" src="${url}" alt="${p.title} ${idx + 1}" onclick="changeCardPhoto('${p.id}', '${url.replace(/'/g, "&#39;")}', this)" />`).join("")}</div>`
+          ? `<div class="thumb-strip">${imgs.map((url, idx) => `<img class="thumb-img ${idx === 0 ? 'active' : ''}" src="${url}" alt="${p.title} ${idx + 1}" onclick="changeCardPhoto('${p.id}', '${url.replace(/'/g, "&#39;")}', ${idx}, this)" />`).join("")}</div>`
           : "";
 
         return `
-          <div class="card prod-card">
+          <div class="card prod-card" data-selected-img="${imgs[0].replace(/"/g, "&quot;")}" data-selected-idx="0">
             <div>
               <div class="main-img-wrap">
                 ${disc > 0 ? `<span class="disc-tag">${disc}% छूट</span>` : ""}
@@ -515,7 +491,7 @@
               </div>
               ${thumbsHtml}
               <div style="font-weight:700; font-size:15px; margin-top:10px;">${p.title}</div>
-              <div class="sub">${p.category || 'General'} • bornwen • ${imgs.length} फ़ोटो</div>
+              <div class="sub">${p.category || 'General'} • bornwen • ${imgs.length} फ़ोटो/बंडल</div>
               <div class="price-row">
                 <span class="online-price">Online: ₹${onlinePrice}</span>
                 <span class="cod-price">COD: ₹${price}</span>
@@ -533,17 +509,34 @@
       const isOnline = mode.includes("Online Payment");
       box.style.display = isOnline ? "block" : "none";
       if (isOnline) {
-        toast("Online Payment का विकल्प चुना गया");
+        toast("Online Payment का विकल्प चुना गया (गिनती दर्ज होगी)");
       }
     }
 
     function startOrder(prod) {
-      selectedProduct = prod;
+      const imgs = getProductImages(prod);
+      const mainImgEl = document.getElementById("main-img-" + prod.id);
+      const currentSrc = mainImgEl ? mainImgEl.src : imgs[0];
+      const foundIdx = Math.max(0, imgs.findIndex(u => u === currentSrc));
+
+      selectedProduct = {
+        ...prod,
+        _imgs: imgs,
+        selectedImage: currentSrc || imgs[0] || "",
+        selectedBundle: `फ़ोटो / बंडल #${foundIdx + 1}`
+      };
+
+      const bundleSel = document.getElementById("custBundle");
+      bundleSel.innerHTML = imgs.map((_, i) => `<option value="फ़ोटो / बंडल #${i + 1}">फ़ोटो / बंडल #${i + 1}</option>`).join("");
+      bundleSel.selectedIndex = foundIdx;
+
       const disc = Number(prod.discount || 0);
       const price = Number(prod.price || 0);
       const onlinePrice = Math.round(price * (1 - disc / 100));
       document.getElementById("selProdName").textContent = prod.title;
       document.getElementById("selPriceInfo").textContent = `COD कीमत: ₹${price} | Online कीमत (जल्द): ₹${onlinePrice} (${disc}% छूट)`;
+      updateOrderPreviewUI();
+
       document.getElementById("payMode").value = "Cash on Delivery (COD)";
       document.getElementById("orderBox").style.display = "block";
       togglePaymentBox();
@@ -555,6 +548,9 @@
       const phone = document.getElementById("custPhone").value.trim();
       const addr = document.getElementById("custAddr").value.trim();
       const payMode = document.getElementById("payMode").value;
+      const size = document.getElementById("custSize").value || "Free Size";
+      const bundle = document.getElementById("custBundle").value || (selectedProduct?.selectedBundle || "फ़ोटो / बंडल #1");
+      const chosenImg = selectedProduct?.selectedImage || "";
       const onlineRequested = payMode.includes("Online Payment");
 
       if (!name || !phone || !addr || !selectedProduct) {
@@ -563,6 +559,9 @@
       }
       await dbPost("orders", {
         product: selectedProduct.title,
+        bundle,
+        size,
+        image: chosenImg,
         price: selectedProduct.price,
         payMode,
         onlineRequested,
@@ -601,11 +600,7 @@
       const price = Number(document.getElementById("pPrice").value || 0);
       const discount = Number(document.getElementById("pDisc").value || 0);
       const rawImgs = document.getElementById("pImgs").value || "";
-      const images = rawImgs
-        .split(/[\n,]+/)
-        .map(s => s.trim())
-        .filter(Boolean)
-        .slice(0, 8);
+      const images = cleanLinksList(rawImgs);
 
       if (!title || !price) {
         toast("प्रोडक्ट का नाम और कीमत डालें");
@@ -634,6 +629,9 @@
 
     function copyForMeesho(o) {
       const txt = `Product: ${o.product}
+Bundle/Photo: ${o.bundle || "फ़ोटो / बंडल #1"}
+Size: ${o.size || "Free Size"}
+Photo Link: ${o.image || "N/A"}
 Payment: ${o.payMode} (${o.status})
 Customer: ${o.name}
 Phone: ${o.phone}
@@ -646,7 +644,7 @@ Address: ${o.addr}`;
       const statBox = document.getElementById("onlineAttemptStats");
       const onlineCount = orders.filter(o => o.onlineRequested || String(o.payMode || "").includes("Online Payment")).length;
       if (statBox) {
-        statBox.innerHTML = `<strong>Online Payment चुनाव/प्रयास:</strong> कुल <strong>${onlineCount}</strong> ऑर्डर्स में ग्राहक ने Online Payment चुना (कुल ऑर्डर: ${orders.length})`;
+        statBox.innerHTML = `<strong>Online Payment चुनाव/प्रयास:</strong> कुल <strong>${onlineCount}</strong> ऑर्डर्स में ग्राहक ने Online Payment चुना (कुल ऑर्डर: ${orders.length}) • 10–12 प्रयास होने पर आप ऑनलाइन पेमेंट चालू कर सकते हैं।`;
       }
 
       const box = document.getElementById("ordersList");
@@ -657,11 +655,12 @@ Address: ${o.addr}`;
       }
       box.innerHTML = orders.map(o => `
         <div class="card" style="padding:12px;">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
             <strong>${o.product} — ₹${o.price}</strong>
             <span class="badge ${o.status === 'Paid Verified' ? 'paid' : 'pending'}">${o.status}</span>
           </div>
-          <div class="sub" style="margin-top:4px;">${o.payMode} • ${o.createdAt || ''}</div>
+          <div class="sub" style="margin-top:4px;">${o.bundle || 'फ़ोटो / बंडल #1'} • साइज: <strong>${o.size || 'Free Size'}</strong> • ${o.payMode} • ${o.createdAt || ''}</div>
+          ${o.image ? `<div style="margin-top:8px; display:flex; align-items:center; gap:8px;"><img src="${o.image}" style="width:48px; height:48px; object-fit:cover; border-radius:8px; border:1px solid #E8DEC8;" /><span class="sub" style="word-break:break-all;">${o.image}</span></div>` : ""}
           <div style="font-size:13px; margin-top:6px;">${o.name} (${o.phone})<br/>${o.addr}</div>
           <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
             ${o.status !== 'Paid Verified' ? `<button class="btn" onclick="markPaid('${o.id}')">Paid Verified</button>` : ''}
@@ -678,50 +677,7 @@ Address: ${o.addr}`;
         });
       });
     }
-function cleanSmallLinksText(rawText) {
-  return (rawText || "")
-    .split(/[\n,]+/)
-    .map(s => s.trim())
-    .filter(Boolean)
-    .slice(0, 8);
-}
 
-function handleAutoPhotoLinks(event) {
-  const files = Array.from(event.target.files || []).slice(0, 8);
-  if (!files.length) return;
-  const box = document.getElementById("pImgs");
-  const existing = cleanSmallLinksText(box.value);
-  const fileNamesAsHints = files.map(f => f.name);
-  box.value = existing.concat(fileNamesAsHints).slice(0, 8).join("\n");
-  toast("फ़ाइल नाम आ गए — यहाँ अपना छोटा https:// लिंक डालें/रखें");
-  event.target.value = "";
-}
-
-function autoFormatPastedLinks() {
-  const box = document.getElementById("pImgs");
-  const links = cleanSmallLinksText(box.value);
-  if (!links.length) {
-    toast("पहले छोटा लिंक पेस्ट करें");
-    return;
-  }
-  box.value = links.join("\n");
-  navigator.clipboard?.writeText(box.value);
-  toast("छोटा लिंक सेट व कॉपी हो गया!");
-    }
-    
-
-    window.addEventListener("DOMContentLoaded", () => {
-      const clearBtn = document.querySelector('button[onclick="clearPhotoLinks()"]');
-      if (clearBtn && !document.querySelector('button[onclick="autoFormatPastedLinks()"]')) {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "btn light";
-        b.textContent = "लिंक को bornwen स्टाइल में सेट करें";
-        b.setAttribute("onclick", "autoFormatPastedLinks()");
-        clearBtn.insertAdjacentElement("afterend", b);
-      }
-    });
-    
     loadCloudData();
     setInterval(loadCloudData, 8000);
   </script>
