@@ -669,7 +669,36 @@ Address: ${o.addr}`;
         </div>
       `).join("");
     }
+    async function deleteProduct(id) {
+      await fetch(`${DB_URL}/products/${id}.json`, { method: "DELETE" });
+      toast("प्रोडक्ट हटा दिया गया!");
+      loadCloudData();
+    }
 
+    (function enableOwnerDeleteButtons() {
+      const origRender = window.renderProducts;
+      if (typeof origRender !== "function") return;
+      window.renderProducts = function () {
+        origRender();
+        const isOwnerOpen = document.getElementById("ownerPanel")?.style.display === "block";
+        if (!isOwnerOpen) return;
+        const cards = document.querySelectorAll("#productGrid .prod-card");
+        const list = (typeof activeCat !== "undefined" && activeCat === "सभी")
+          ? products
+          : products.filter(p => p.category === activeCat);
+        cards.forEach((card, i) => {
+          const prod = list[i];
+          if (!prod || card.querySelector(".owner-del-btn")) return;
+          const btn = document.createElement("button");
+          btn.className = "btn light owner-del-btn";
+          btn.style.cssText = "width:100%; margin-top:6px; border-color:#d9534f; color:#b52b27;";
+          btn.textContent = "डिलीट करें";
+          btn.onclick = () => deleteProduct(prod.id);
+          card.appendChild(btn);
+        });
+      };
+    })();
+      
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch((err) => {
