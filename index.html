@@ -728,6 +728,79 @@ Address: ${o.addr}`;
 
     loadCloudData();
     setInterval(loadCloudData, 8000);
+          (function setupManualAndCanvaMode() {
+      const ownerPanel = document.getElementById("ownerPanel");
+      const imgInput = document.getElementById("pImgs");
+      if (!ownerPanel || !imgInput) return;
+
+      const helperWrap = document.createElement("div");
+      helperWrap.style.cssText = "margin-top:8px; margin-bottom:10px; display:flex; flex-direction:column; gap:8px;";
+
+      const modeSelect = document.createElement("select");
+      modeSelect.id = "pImgMode";
+      modeSelect.innerHTML = `
+        <option value="auto">फ़ोटो मोड: Auto (कोड अपने आप सेट करेगा)</option>
+        <option value="manual">फ़ोटो मोड: Manual / Canva (खुद एडिट की हुई फ़ोटो, बिना ज़ूम)</option>
+      `;
+
+      const canvaBtn = document.createElement("a");
+      canvaBtn.href = "https://www.canva.com/";
+      canvaBtn.target = "_blank";
+      canvaBtn.rel = "noopener noreferrer";
+      canvaBtn.className = "btn light";
+      canvaBtn.style.cssText = "text-align:center; text-decoration:none; display:block;";
+      canvaBtn.textContent = "Canva खोलें (खुद फ़ोटो एडिट करने के लिए)";
+
+      helperWrap.appendChild(modeSelect);
+      helperWrap.appendChild(canvaBtn);
+      imgInput.insertAdjacentElement("afterend", helperWrap);
+
+      const origAdd = window.addProduct;
+      if (typeof origAdd === "function") {
+        window.addProduct = async function (...args) {
+          const selectedMode = modeSelect.value || "auto";
+          const origFetch = window.fetch;
+          window.fetch = async function (url, options) {
+            if (options && options.method === "POST" && typeof options.body === "string") {
+              try {
+                const parsed = JSON.parse(options.body);
+                parsed.imgMode = selectedMode;
+                options.body = JSON.stringify(parsed);
+              } catch (e) {}
+            }
+            return origFetch.apply(this, arguments);
+          };
+          try {
+            return await origAdd.apply(this, args);
+          } finally {
+            window.fetch = origFetch;
+          }
+        };
+      }
+
+      const origRender = window.renderProducts;
+      if (typeof origRender === "function") {
+        window.renderProducts = function () {
+          origRender();
+          const cards = document.querySelectorAll("#productGrid .prod-card");
+          const list = (typeof activeCat !== "undefined" && activeCat === "सभी")
+            ? products
+            : products.filter(p => p.category === activeCat);
+
+          cards.forEach((card, i) => {
+            const prod = list[i];
+            const img = card.querySelector("img.prod-img");
+            if (!prod || !img) return;
+            if (prod.imgMode === "manual") {
+              img.style.setProperty("object-fit", "contain", "important");
+              img.style.setProperty("object-position", "center center", "important");
+              img.style.setProperty("transform", "scale(1)", "important");
+              img.style.setProperty("filter", "none", "important");
+            }
+          });
+        };
+      }
+    })();
   </script>
 </body>
 </html>
