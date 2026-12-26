@@ -1004,6 +1004,82 @@ Address: ${o.addr}`;
     }
   });
 })();
+  (function setupAutoPhotoBackdrop() {
+  const cache = new Map();
+
+  function applyBackdrop(wrap, img) {
+    if (!wrap || !img) return;
+    const src = img.currentSrc || img.src;
+    if (!src) return;
+
+    if (cache.has(src)) {
+      wrap.style.background = cache.get(src);
+      return;
+    }
+
+    const probe = new Image();
+    probe.crossOrigin = "anonymous";
+    probe.onload = function () {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = 24;
+        canvas.height = 24;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(probe, 0, 0, 24, 24);
+        const data = ctx.getImageData(0, 0, 24, 24).data;
+
+        let r = 0, g = 0, b = 0, count = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          const a = data[i + 3];
+          if (a < 40) continue;
+          r += data[i];
+          g += data[i + 1];
+          b += data[i + 2];
+          count++;
+        }
+
+        if (!count) return;
+        r = Math.round(r / count);
+        g = Math.round(g / count);
+        b = Math.round(b / count);
+
+        // बहुत डार्क या बहुत सफेद रंग को थोड़ा बैलेंस करें ताकि फ़ोटो उभरकर दिखे
+        const softR = Math.min(248, Math.round(r * 0.45 + 245 * 0.55));
+        const softG = Math.min(248, Math.round(g * 0.45 + 242 * 0.55));
+        const softB = Math.min(248, Math.round(b * 0.45 + 236 * 0.55));
+
+        const bg = `radial-gradient(circle at 50% 35%, rgba(${r},${g},${b},0.22) 0%, rgb(${softR},${softG},${softB}) 78%)`;
+        cache.set(src, bg);
+        wrap.style.background = bg;
+      } catch (e) {
+        // CORS ब्लॉक हो तो बिना एरर के नॉर्मल बैकग्राउंड रहने दें
+        wrap.style.background = "radial-gradient(circle, #ffffff 35%, #F3ECE0 100%)";
+      }
+    };
+    probe.onerror = function () {
+      wrap.style.background = "radial-gradient(circle, #ffffff 35%, #F3ECE0 100%)";
+    };
+    probe.src = src;
+  }
+
+  function run() {
+    document.querySelectorAll("#productGrid .prod-card").forEach((card) => {
+      const wrap = card.querySelector(".main-img-wrap");
+      const img = card.querySelector("img.prod-img");
+      if (wrap && img) {
+        applyBackdrop(wrap, img);
+        if (!img.dataset.bwBgBound) {
+          img.dataset.bwBgBound = "1";
+          img.addEventListener("load", () => applyBackdrop(wrap, img));
+        }
+      }
+    });
+  }
+
+  window.addEventListener("load", () => setTimeout(run, 800));
+  setInterval(run, 2500);
+})();
+        
   </script>
 </body>
 </html>
