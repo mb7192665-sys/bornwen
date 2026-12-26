@@ -218,25 +218,56 @@
       z-index: 99;
       display: none;
     }
-        .main-img-wrap {
-      border-radius: 12px !important;
-      overflow: hidden !important;
-      background: radial-gradient(circle, #ffffff 30%, #F3ECE0 100%) !important;
-      aspect-ratio: 4 / 5 !important;
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-    }
-    .prod-img {
-      width: 100% !important;
-      height: 100% !important;
-      object-fit: cover !important;
-      object-position: center 22% !important;
-      transform: scale(1.26) !important;
-      display: block !important;
-      filter: contrast(1.03) brightness(1.02) !important;
-    }
-    
+    .cat-bar, .cats, .category-row {
+  display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important;
+  gap: 8px !important; padding: 6px 2px !important; scrollbar-width: none;
+}
+.cat-bar::-webkit-scrollbar, .cats::-webkit-scrollbar { display: none; }
+.cat-bar button, .cats button, .cat-pill {
+  flex: 0 0 auto !important; white-space: nowrap !important; border-radius: 10px !important;
+  font-size: 12px !important; padding: 6px 10px !important;
+}
+#productGrid {
+  display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important; align-items: start !important;
+}
+#productGrid .prod-card { padding: 8px !important; border-radius: 12px !important; min-width: 0 !important; }
+#productGrid .main-img-wrap {
+  position: relative !important; border-radius: 10px !important; overflow: hidden !important;
+  background: radial-gradient(circle, #ffffff 30%, #F3ECE0 100%) !important;
+  aspect-ratio: 4 / 5 !important; height: auto !important; cursor: zoom-in;
+}
+#productGrid .prod-img {
+  width: 100% !important; height: 100% !important; object-fit: cover !important;
+  object-position: center top !important; transform: scale(1.12) !important;
+  transform-origin: center top !important; display: block !important;
+  filter: contrast(1.03) brightness(1.02) !important;
+}
+#productGrid .thumb-strip { gap: 4px !important; margin-top: 6px !important; }
+#productGrid .thumb-img { width: 30px !important; height: 30px !important; }
+#productGrid h3, #productGrid .prod-title { font-size: 13px !important; line-height: 1.25 !important; margin: 6px 0 2px !important; }
+#productGrid .online-price { font-size: 14px !important; }
+#productGrid .btn { padding: 7px 8px !important; font-size: 12px !important; }
+
+#bwLightbox {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: none;
+  align-items: center; justify-content: center; z-index: 9999; padding: 14px;
+}
+#bwLightbox.open { display: flex; }
+#bwLightboxBox {
+  background: #fff; border-radius: 14px; width: 100%; max-width: 440px;
+  padding: 12px; box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+}
+#bwLightboxImgWrap {
+  width: 100%; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 10px;
+  background: #f3ece0; cursor: zoom-in;
+}
+#bwLightboxImg {
+  width: 100%; height: 100%; object-fit: contain;
+  transition: transform 0.25s ease; transform-origin: center center;
+}
+#bwLightboxImg.zoomed { transform: scale(1.9); cursor: zoom-out; }
+  
   </style>
 </head>
 <body>
@@ -728,79 +759,251 @@ Address: ${o.addr}`;
 
     loadCloudData();
     setInterval(loadCloudData, 8000);
-          (function setupManualAndCanvaMode() {
-      const ownerPanel = document.getElementById("ownerPanel");
-      const imgInput = document.getElementById("pImgs");
-      if (!ownerPanel || !imgInput) return;
+     (function bornwenAllInOne() {
+  const STORAGE_KEY = "bw_last_order";
+  const SEEN_KEY = "bw_seen_order_states";
 
-      const helperWrap = document.createElement("div");
-      helperWrap.style.cssText = "margin-top:8px; margin-bottom:10px; display:flex; flex-direction:column; gap:8px;";
+  const ownerPanel = document.getElementById("ownerPanel");
+  const imgInput = document.getElementById("pImgs");
+  let modeSelect = document.getElementById("pImgMode");
 
-      const modeSelect = document.createElement("select");
-      modeSelect.id = "pImgMode";
-      modeSelect.innerHTML = `
-        <option value="auto">फ़ोटो मोड: Auto (कोड अपने आप सेट करेगा)</option>
-        <option value="manual">फ़ोटो मोड: Manual / Canva (खुद एडिट की हुई फ़ोटो, बिना ज़ूम)</option>
-      `;
+  if (ownerPanel && imgInput && !modeSelect) {
+    const helperWrap = document.createElement("div");
+    helperWrap.style.cssText = "margin-top:8px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px;";
 
-      const canvaBtn = document.createElement("a");
-      canvaBtn.href = "https://www.canva.com/";
-      canvaBtn.target = "_blank";
-      canvaBtn.rel = "noopener noreferrer";
-      canvaBtn.className = "btn light";
-      canvaBtn.style.cssText = "text-align:center; text-decoration:none; display:block;";
-      canvaBtn.textContent = "Canva खोलें (खुद फ़ोटो एडिट करने के लिए)";
+    modeSelect = document.createElement("select");
+    modeSelect.id = "pImgMode";
+    modeSelect.innerHTML = `
+      <option value="auto">फ़ोटो मोड: Auto (कोड अपने आप सेट करेगा)</option>
+      <option value="manual">फ़ोटो मोड: Manual / Canva (खुद एडिट की हुई फ़ोटो, बिना ज़ूम)</option>
+    `;
 
-      helperWrap.appendChild(modeSelect);
-      helperWrap.appendChild(canvaBtn);
-      imgInput.insertAdjacentElement("afterend", helperWrap);
+    const canvaBtn = document.createElement("a");
+    canvaBtn.href = "https://www.canva.com/";
+    canvaBtn.target = "_blank";
+    canvaBtn.rel = "noopener noreferrer";
+    canvaBtn.className = "btn light";
+    canvaBtn.style.cssText = "text-align:center;text-decoration:none;display:block;";
+    canvaBtn.textContent = "Canva खोलें (खुद फ़ोटो एडिट करने के लिए)";
 
-      const origAdd = window.addProduct;
-      if (typeof origAdd === "function") {
-        window.addProduct = async function (...args) {
-          const selectedMode = modeSelect.value || "auto";
-          const origFetch = window.fetch;
-          window.fetch = async function (url, options) {
-            if (options && options.method === "POST" && typeof options.body === "string") {
-              try {
-                const parsed = JSON.parse(options.body);
-                parsed.imgMode = selectedMode;
-                options.body = JSON.stringify(parsed);
-              } catch (e) {}
-            }
-            return origFetch.apply(this, arguments);
-          };
-          try {
-            return await origAdd.apply(this, args);
-          } finally {
-            window.fetch = origFetch;
+    helperWrap.appendChild(modeSelect);
+    helperWrap.appendChild(canvaBtn);
+    imgInput.insertAdjacentElement("afterend", helperWrap);
+  }
+
+  let modal = document.getElementById("bwLightbox");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "bwLightbox";
+    modal.innerHTML = `
+      <div id="bwLightboxBox">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong id="bwLightboxTitle" style="font-size:14px;">प्रोडक्ट प्रीव्यू</strong>
+          <button id="bwLightboxClose" class="btn light" style="padding:4px 10px;">बंद करें</button>
+        </div>
+        <div id="bwLightboxImgWrap">
+          <img id="bwLightboxImg" src="" alt="Preview" />
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:#555;">
+          <span>फ़ोटो पर क्लिक करें: ज़ूम (1x / 1.9x)</span>
+          <button id="bwZoomToggle" class="btn light" style="padding:4px 10px;">ज़ूम ऑन/ऑफ़</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    const imgEl = document.getElementById("bwLightboxImg");
+    const zoomBtn = document.getElementById("bwZoomToggle");
+    const closeBtn = document.getElementById("bwLightboxClose");
+    const toggleZoom = () => imgEl.classList.toggle("zoomed");
+
+    imgEl.addEventListener("click", toggleZoom);
+    zoomBtn.addEventListener("click", toggleZoom);
+    closeBtn.addEventListener("click", () => {
+      imgEl.classList.remove("zoomed");
+      modal.classList.remove("open");
+    });
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) {
+        imgEl.classList.remove("zoomed");
+        modal.classList.remove("open");
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      const cardImg = e.target.closest("#productGrid .prod-card img.prod-img");
+      if (!cardImg) return;
+      const card = cardImg.closest(".prod-card");
+      const heading = card ? card.querySelector("h3, .prod-title") : null;
+      document.getElementById("bwLightboxTitle").textContent = heading ? heading.textContent.trim() : "प्रोडक्ट प्रीव्यू";
+      imgEl.src = cardImg.currentSrc || cardImg.src;
+      imgEl.classList.remove("zoomed");
+      modal.classList.add("open");
+    });
+  }
+
+  window.bwFormatOrderStatus = function (status) {
+    const map = {
+      pending: "आपका ऑर्डर मिल गया है (रिव्यू में)",
+      confirmed: "आपका ऑर्डर कन्फ़र्म हो गया है",
+      packed: "आपका ऑर्डर पैक हो रहा है",
+      shipped: "आपका ऑर्डर डिलीवरी के लिए निकला",
+      delivered: "आपका ऑर्डर डिलीवर हो गया"
+    };
+    return map[status] || "आपका ऑर्डर मिल गया है";
+  };
+
+  let banner = document.getElementById("bwOrderReturnBanner");
+  if (!banner) {
+    banner = document.createElement("div");
+    banner.id = "bwOrderReturnBanner";
+    banner.style.cssText = `
+      display:none;margin:10px 12px;padding:10px 12px;border-radius:12px;
+      background:#E4F6EC;border:1px solid #1F7A4C;color:#144A2E;font-size:13px;
+    `;
+    const grid = document.getElementById("productGrid");
+    (grid?.parentElement || document.body).insertBefore(banner, grid || null);
+  }
+
+  const getSeenMap = () => {
+    try { return JSON.parse(localStorage.getItem(SEEN_KEY) || "{}"); } catch (e) { return {}; }
+  };
+  const markSeen = (id, status) => {
+    if (!id) return;
+    const m = getSeenMap();
+    m[id] = status || "pending";
+    localStorage.setItem(SEEN_KEY, JSON.stringify(m));
+  };
+  const isSeen = (id, status) => getSeenMap()[id] === (status || "pending");
+  const hideBannerSeen = (obj) => {
+    banner.style.display = "none";
+    if (obj && obj.id) markSeen(obj.id, obj.status || "pending");
+  };
+
+  function showBannerOnce(obj, force) {
+    if (!obj || !obj.id) return;
+    const st = obj.status || "pending";
+    if (!force && isSeen(obj.id, st)) {
+      banner.style.display = "none";
+      return;
+    }
+    banner.style.display = "block";
+    banner.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div>
+          <strong>${window.bwFormatOrderStatus(st)}!</strong>
+          <div>ID: <b>${obj.id}</b></div>
+        </div>
+        <button id="bwHideOrderBanner" class="btn light" style="padding:4px 9px;font-size:12px;">ठीक है</button>
+      </div>
+    `;
+    document.getElementById("bwHideOrderBanner")?.addEventListener("click", () => hideBannerSeen(obj));
+    clearTimeout(window.__bwBannerTimer);
+    window.__bwBannerTimer = setTimeout(() => hideBannerSeen(obj), 6000);
+  }
+
+  const origFetch = window.fetch;
+  window.fetch = async function (url, options) {
+    const opts = options ? { ...options } : options;
+    if (opts && opts.method === "POST" && typeof opts.body === "string") {
+      try {
+        const parsed = JSON.parse(opts.body);
+        if (modeSelect && typeof url === "string" && url.includes("products")) {
+          parsed.imgMode = modeSelect.value || "auto";
+          opts.body = JSON.stringify(parsed);
+        }
+      } catch (e) {}
+    }
+    const res = await origFetch.call(this, url, opts);
+    try {
+      if (opts && opts.method === "POST" && typeof url === "string" && url.includes("orders")) {
+        const body = typeof opts.body === "string" ? JSON.parse(opts.body) : {};
+        const saved = {
+          id: body.orderId || body.id || ("BW-" + Date.now().toString().slice(-6)),
+          phone: body.phone || body.mobile || "",
+          status: "pending",
+          time: Date.now()
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+        showBannerOnce(saved, true);
+      }
+    } catch (e) {}
+    return res;
+  };
+
+  if (typeof window.renderProducts === "function" && !window.__bwRenderWrapped) {
+    window.__bwRenderWrapped = true;
+    const origRender = window.renderProducts;
+    window.renderProducts = function () {
+      origRender();
+      const cards = document.querySelectorAll("#productGrid .prod-card");
+      const list = (typeof activeCat !== "undefined" && activeCat === "सभी")
+        ? products
+        : (Array.isArray(window.products) ? products.filter(p => p.category === activeCat) : []);
+      cards.forEach((card, i) => {
+        const prod = list[i];
+        const img = card.querySelector("img.prod-img");
+        if (!prod || !img) return;
+        if (prod.imgMode === "manual") {
+          img.style.setProperty("object-fit", "contain", "important");
+          img.style.setProperty("object-position", "center center", "important");
+          img.style.setProperty("transform", "scale(1)", "important");
+          img.style.setProperty("filter", "none", "important");
+        }
+      });
+    };
+  }
+
+  let lastOrderCount = null;
+  function checkOrdersAndBanner() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      try {
+        const saved = JSON.parse(raw);
+        if (Array.isArray(window.orders)) {
+          const match = window.orders.find(o =>
+            (o.orderId && o.orderId === saved.id) ||
+            (o.id && o.id === saved.id) ||
+            (saved.phone && (o.phone === saved.phone || o.mobile === saved.phone))
+          );
+          if (match && match.status) {
+            saved.status = match.status;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
           }
-        };
-      }
+        }
+        showBannerOnce(saved, false);
+      } catch (e) {}
+    }
 
-      const origRender = window.renderProducts;
-      if (typeof origRender === "function") {
-        window.renderProducts = function () {
-          origRender();
-          const cards = document.querySelectorAll("#productGrid .prod-card");
-          const list = (typeof activeCat !== "undefined" && activeCat === "सभी")
-            ? products
-            : products.filter(p => p.category === activeCat);
-
-          cards.forEach((card, i) => {
-            const prod = list[i];
-            const img = card.querySelector("img.prod-img");
-            if (!prod || !img) return;
-            if (prod.imgMode === "manual") {
-              img.style.setProperty("object-fit", "contain", "important");
-              img.style.setProperty("object-position", "center center", "important");
-              img.style.setProperty("transform", "scale(1)", "important");
-              img.style.setProperty("filter", "none", "important");
-            }
-          });
-        };
+    if (Array.isArray(window.orders)) {
+      if (lastOrderCount !== null && window.orders.length > lastOrderCount) {
+        if (typeof showToast === "function") showToast("नया ऑर्डर आया है! Owner Panel चेक करें।");
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          osc.frequency.value = 880;
+          osc.connect(ctx.destination);
+          osc.start();
+          setTimeout(() => osc.stop(), 180);
+        } catch (e) {}
       }
-    })();
+      lastOrderCount = window.orders.length;
+    }
+  }
+
+  window.addEventListener("load", () => setTimeout(checkOrdersAndBanner, 1200));
+  setInterval(checkOrdersAndBanner, 4000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw && banner.style.display !== "none") {
+        try { hideBannerSeen(JSON.parse(raw)); } catch (e) {}
+      }
+    } else {
+      checkOrdersAndBanner();
+    }
+  });
+})();
   </script>
 </body>
 </html>
