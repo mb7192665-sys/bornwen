@@ -10,264 +10,72 @@
   <link rel="manifest" href="./manifest.json">
   <style>
     :root {
-      --bg: #FAF7F2;
-      --card: #FFFFFF;
-      --ink: #1E1A14;
-      --muted: #6E655A;
-      --gold: #C69C3A;
-      --gold-dark: #9E7722;
-      --line: #E8DEC8;
-      --ok: #1F7A4C;
-      --warn: #B26A00;
-      --soft: #FDF9F0;
+      --bg: #FAF7F2; --card: #FFFFFF; --ink: #1E1A14; --muted: #6E655A;
+      --gold: #C69C3A; --gold-dark: #9E7722; --line: #E8DEC8;
+      --ok: #1F7A4C; --warn: #B26A00; --soft: #FDF9F0;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-    }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); }
     header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(255,255,255,0.96);
-      border-bottom: 1px solid var(--line);
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+      position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,0.96);
+      border-bottom: 1px solid var(--line); padding: 12px 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
     .brand { font-size: 22px; font-weight: 800; color: var(--gold-dark); letter-spacing: 0.5px; }
     .sub { font-size: 11px; color: var(--muted); }
     .btn {
-      border: 1px solid var(--gold);
-      background: var(--gold);
-      color: #fff;
-      padding: 9px 12px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
+      border: 1px solid var(--gold); background: var(--gold); color: #fff;
+      padding: 8px 11px; border-radius: 10px; font-weight: 700; font-size: 12px; cursor: pointer;
     }
-    .btn.light {
-      background: #fff;
-      color: var(--ink);
-      border-color: var(--line);
-    }
+    .btn.light { background: #fff; color: var(--ink); border-color: var(--line); }
+    .btn.mini { padding: 5px 8px; font-size: 11px; border-radius: 8px; }
+    .cat-pill.active { background: var(--gold); color: #fff; border-color: var(--gold); }
     .container { max-width: 980px; margin: 0 auto; padding: 16px; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-      gap: 14px;
-    }
-    .prod-card {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      margin-bottom: 0;
-    }
-    .main-img-wrap {
-      position: relative;
-      border-radius: 12px;
-      overflow: hidden;
-      background: #F3ECE0;
-      border: 1px solid var(--line);
-    }
-    .prod-img {
-      width: 100%;
-      height: 235px;
-      object-fit: cover;
-      object-position: center 42%;
-      transform: scale(1.18);
-      display: block;
-    }
-    .disc-tag {
-      position: absolute;
-      top: 8px;
-      left: 8px;
-      background: var(--ok);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      z-index: 2;
-    }
-    .brand-stamp {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      background: rgba(30,26,20,0.85);
-      color: #F7DF9C;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      z-index: 2;
-    }
-    .thumb-strip {
-      display: flex;
-      gap: 6px;
-      margin-top: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-    }
-    .thumb-img {
-      width: 44px;
-      height: 44px;
-      object-fit: cover;
-      border-radius: 8px;
-      border: 2px solid transparent;
-      cursor: pointer;
-      flex-shrink: 0;
-      background: #F3ECE0;
-    }
-    .thumb-img.active {
-      border-color: var(--gold-dark);
-    }
-    .price-row {
-      margin-top: 8px;
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .online-price {
-      font-size: 17px;
-      font-weight: 800;
-      color: var(--ok);
-    }
-    .cod-price {
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .pay-box {
-      background: var(--soft);
-      border: 1px dashed var(--gold);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 12px;
-      font-size: 13px;
-    }
-    .stat-bar {
-      background: var(--soft);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 13px;
-      margin-bottom: 12px;
-    }
-    .order-prev-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: var(--soft);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 8px 10px;
-      margin-bottom: 10px;
-    }
-    .order-prev-img {
-      width: 56px;
-      height: 56px;
-      object-fit: cover;
-      border-radius: 8px;
-      border: 1px solid var(--line);
-      flex-shrink: 0;
-    }
-    input, select, textarea {
-      width: 100%;
-      padding: 10px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      margin-top: 6px;
-      margin-bottom: 10px;
-      font-size: 14px;
-      background: #fff;
-    }
-    .badge {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-    }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+    .prod-card { display: flex; flex-direction: column; justify-content: space-between; margin-bottom: 0; }
+    .main-img-wrap { position: relative; border-radius: 12px; overflow: hidden; background: #F3ECE0; border: 1px solid var(--line); }
+    .prod-img { width: 100%; height: 235px; object-fit: cover; object-position: center 42%; transform: scale(1.18); display: block; }
+    .disc-tag { position: absolute; top: 8px; left: 8px; background: var(--ok); color: #fff; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; z-index: 2; }
+    .brand-stamp { position: absolute; top: 8px; right: 8px; background: rgba(30,26,20,0.85); color: #F7DF9C; font-size: 10px; font-weight: 800; letter-spacing: 0.6px; padding: 3px 8px; border-radius: 999px; z-index: 2; }
+    .thumb-strip { display: flex; gap: 6px; margin-top: 8px; overflow-x: auto; padding-bottom: 4px; }
+    .thumb-img { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; border: 2px solid transparent; cursor: pointer; flex-shrink: 0; background: #F3ECE0; }
+    .thumb-img.active { border-color: var(--gold-dark); }
+    .price-row { margin-top: 8px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .online-price { font-size: 17px; font-weight: 800; color: var(--ok); }
+    .cod-price { font-size: 12px; color: var(--muted); }
+    .pay-box { background: var(--soft); border: 1px dashed var(--gold); border-radius: 12px; padding: 12px; margin-bottom: 12px; font-size: 13px; }
+    .stat-bar { background: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 13px; margin-bottom: 12px; }
+    .order-prev-wrap { display: flex; align-items: center; gap: 10px; background: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; margin-bottom: 10px; }
+    .order-prev-img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); flex-shrink: 0; }
+    input, select, textarea { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 10px; margin-top: 6px; margin-bottom: 10px; font-size: 14px; background: #fff; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
     .pending { background: #FFF3DC; color: var(--warn); }
     .paid { background: #E4F6EC; color: var(--ok); }
-    .toast {
-      position: fixed;
-      bottom: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #1E1A14;
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 13px;
-      z-index: 99;
-      display: none;
-    }
-    .cat-bar, .cats, .category-row {
-  display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important;
-  gap: 8px !important; padding: 6px 2px !important; scrollbar-width: none;
-}
-.cat-bar::-webkit-scrollbar, .cats::-webkit-scrollbar { display: none; }
-.cat-bar button, .cats button, .cat-pill {
-  flex: 0 0 auto !important; white-space: nowrap !important; border-radius: 10px !important;
-  font-size: 12px !important; padding: 6px 10px !important;
-}
-#productGrid {
-  display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 10px !important; align-items: start !important;
-}
-#productGrid .prod-card { padding: 8px !important; border-radius: 12px !important; min-width: 0 !important; }
-#productGrid .main-img-wrap {
-  position: relative !important; border-radius: 10px !important; overflow: hidden !important;
-  background: radial-gradient(circle, #ffffff 30%, #F3ECE0 100%) !important;
-  aspect-ratio: 4 / 5 !important; height: auto !important; cursor: zoom-in;
-}
-#productGrid .prod-img {
-  width: 100% !important; height: 100% !important; object-fit: cover !important;
-  object-position: center top !important; transform: scale(1.12) !important;
-  transform-origin: center top !important; display: block !important;
-  filter: contrast(1.03) brightness(1.02) !important;
-}
-#productGrid .thumb-strip { gap: 4px !important; margin-top: 6px !important; }
-#productGrid .thumb-img { width: 30px !important; height: 30px !important; }
-#productGrid h3, #productGrid .prod-title { font-size: 13px !important; line-height: 1.25 !important; margin: 6px 0 2px !important; }
-#productGrid .online-price { font-size: 14px !important; }
-#productGrid .btn { padding: 7px 8px !important; font-size: 12px !important; }
-
-#bwLightbox {
-  position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: none;
-  align-items: center; justify-content: center; z-index: 9999; padding: 14px;
-}
-#bwLightbox.open { display: flex; }
-#bwLightboxBox {
-  background: #fff; border-radius: 14px; width: 100%; max-width: 440px;
-  padding: 12px; box-shadow: 0 12px 32px rgba(0,0,0,0.35);
-}
-#bwLightboxImgWrap {
-  width: 100%; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 10px;
-  background: #f3ece0; cursor: zoom-in;
-}
-#bwLightboxImg {
-  width: 100%; height: 100%; object-fit: contain;
-  transition: transform 0.25s ease; transform-origin: center center;
-}
-#bwLightboxImg.zoomed { transform: scale(1.9); cursor: zoom-out; }
-  
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #1E1A14; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 13px; z-index: 99999; display: none; }
+    .cat-bar, .cats, .category-row { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important; gap: 8px !important; padding: 6px 2px !important; scrollbar-width: none; }
+    .cat-bar::-webkit-scrollbar, .cats::-webkit-scrollbar { display: none; }
+    .cat-bar button, .cats button, .cat-pill { flex: 0 0 auto !important; white-space: nowrap !important; border-radius: 10px !important; font-size: 12px !important; padding: 6px 10px !important; }
+    #productGrid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; align-items: start !important; }
+    #productGrid .prod-card { padding: 8px !important; border-radius: 12px !important; min-width: 0 !important; }
+    #productGrid .main-img-wrap { position: relative !important; border-radius: 10px !important; overflow: hidden !important; background: radial-gradient(circle, #ffffff 30%, #F3ECE0 100%) !important; aspect-ratio: 4 / 5 !important; height: auto !important; cursor: zoom-in; }
+    #productGrid .prod-img { width: 100% !important; height: 100% !important; object-fit: cover !important; object-position: center top !important; transform: scale(1.12) !important; transform-origin: center top !important; display: block !important; filter: contrast(1.03) brightness(1.02) !important; }
+    #productGrid .thumb-strip { gap: 4px !important; margin-top: 6px !important; }
+    #productGrid .thumb-img { width: 30px !important; height: 30px !important; }
+    #productGrid h3, #productGrid .prod-title { font-size: 13px !important; line-height: 1.25 !important; margin: 6px 0 2px !important; }
+    #productGrid .online-price { font-size: 14px !important; }
+    #productGrid .btn { padding: 7px 8px !important; font-size: 12px !important; }
+    #bwLightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 14px; }
+    #bwLightbox.open { display: flex; }
+    #bwLightboxBox { background: #fff; border-radius: 14px; width: 100%; max-width: 440px; padding: 12px; box-shadow: 0 12px 32px rgba(0,0,0,0.35); }
+    #bwLightboxImgWrap { width: 100%; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 10px; background: #f3ece0; cursor: zoom-in; }
+    #bwLightboxImg { width: 100%; height: 100%; object-fit: contain; transition: transform 0.25s ease; transform-origin: center center; }
+    #bwLightboxImg.zoomed { transform: scale(1.9); cursor: zoom-out; }
+    .notif-item { border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+    .notif-item.unread { border-color: var(--gold); background: #FFFDF6; }
+    .notif-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; }
+    .copy-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .field-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px dashed #EFE6D3; font-size: 12px; }
   </style>
 </head>
 <body>
@@ -276,26 +84,41 @@
       <div class="brand">bornwen</div>
       <div class="sub" id="syncStatus">Firebase से जुड़ रहा है...</div>
     </div>
-    <button class="btn light" onclick="openOwnerModal()">Owner Panel</button>
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <button class="btn light" onclick="openOrderInbox()">🔔 ऑर्डर <span id="notifCountBadge">(0)</span></button>
+      <button class="btn light" onclick="shareStoreLink()">लिंक शेयर</button>
+      <button class="btn light" onclick="openOwnerModal()">Owner Panel</button>
+    </div>
   </header>
-
   <div class="container">
+    <div class="card" id="orderInboxCard" style="display:none; border-color: var(--gold);">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <div>
+          <h3 style="margin:0;">🔔 ऑर्डर नोटिफिकेशन इनबॉक्स</h3>
+          <div class="sub">किसी भी ग्राहक के नोटिफिकेशन पर क्लिक करें, अलग-अलग कॉपी करें या सब एक साथ कॉपी करें।</div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn mini" onclick="copyAllOrders()">सभी ऑर्डर कॉपी</button>
+          <button class="btn light mini" onclick="enableBrowserNotifications()">नोटिफिकेशन चालू करें</button>
+          <button class="btn light mini" onclick="closeOrderInbox()">बंद करें</button>
+        </div>
+      </div>
+      <div id="orderNotifList" style="margin-top:12px;"></div>
+    </div>
     <div class="card">
       <strong>bornwen Store • COD उपलब्ध • Online Payment (जल्द आ रहा है)</strong>
       <div class="sub" style="margin-top:4px;">कॉम्बो और प्रोडक्ट की अलग-अलग फ़ोटो व बंडल देखें, साइज/ऑप्शन चुनें और ऑर्डर भेजें।</div>
-      <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn light" onclick="setCat('सभी')">सभी</button>
-        <button class="btn light" onclick="setCat('कपड़े और कॉम्बो')">कपड़े और कॉम्बो</button>
-        <button class="btn light" onclick="setCat('पंखा व कूलर')">पंखा व कूलर</button>
-        <button class="btn light" onclick="setCat('घर व इलेक्ट्रॉनिक्स')">घर व इलेक्ट्रॉनिक्स</button>
+      <div class="cat-bar" style="margin-top:10px;">
+        <button class="btn light cat-pill active" data-cat="सभी" onclick="setCat('सभी')">सभी</button>
+        <button class="btn light cat-pill" data-cat="कपड़े और कॉम्बो" onclick="setCat('कपड़े और कॉम्बो')">कपड़े और कॉम्बो</button>
+        <button class="btn light cat-pill" data-cat="पंखा व कूलर" onclick="setCat('पंखा व कूलर')">पंखा व कूलर</button>
+        <button class="btn light cat-pill" data-cat="घर व इलेक्ट्रॉनिक्स" onclick="setCat('घर व इलेक्ट्रॉनिक्स')">घर व इलेक्ट्रॉनिक्स</button>
       </div>
     </div>
-
     <div id="productGrid" class="grid"></div>
-          <div class="card" id="orderBox" style="display:none; margin-top:16px;">
+        <div class="card" id="orderBox" style="display:none; margin-top:16px;">
       <h3 style="margin-top:0;">ऑर्डर भेजें — <span id="selProdName"></span></h3>
       <div class="sub" id="selPriceInfo" style="margin-bottom:10px; font-size:13px;"></div>
-
       <div class="order-prev-wrap">
         <img id="orderPreviewImg" class="order-prev-img" src="" alt="Selected Item" />
         <div>
@@ -303,782 +126,335 @@
           <div class="sub" id="selImgUrlText" style="word-break:break-all;"></div>
         </div>
       </div>
-
       <label>बंडल / रंग / फ़ोटो विकल्प (कार्ड से भी बदल सकते हैं)</label>
-      <select id="custBundle" onchange="syncBundleFromSelect()">
-        <option value="फ़ोटो / बंडल #1">फ़ोटो / बंडल #1</option>
-      </select>
-
+      <select id="custBundle" onchange="syncBundleFromSelect()"><option value="फ़ोटो / बंडल #1">फ़ोटो / बंडल #1</option></select>
       <label>साइज चुनें (कपड़ों/कॉम्बो के लिए)</label>
       <select id="custSize">
-        <option value="Free Size">Free Size</option>
-        <option value="S">S</option>
-        <option value="M">M</option>
-        <option value="L">L</option>
-        <option value="XL">XL</option>
-        <option value="XXL">XXL</option>
-        <option value="Combo Pack">Combo Pack</option>
+        <option value="Free Size">Free Size</option><option value="S">S</option><option value="M">M</option>
+        <option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option><option value="Combo Pack">Combo Pack</option>
       </select>
-
-      <label>ग्राहक का नाम</label>
-      <input id="custName" placeholder="पूरा नाम लिखें" />
-      <label>मोबाइल नंबर</label>
-      <input id="custPhone" placeholder="10 अंकों का नंबर" />
-      <label>पूरा पता व पिनकोड</label>
-      <textarea id="custAddr" rows="2" placeholder="मकान/गली, शहर, पिनकोड"></textarea>
-
+      <label>ग्राहक का नाम</label><input id="custName" placeholder="पूरा नाम लिखें" />
+      <label>मोबाइल नंबर</label><input id="custPhone" placeholder="10 अंकों का नंबर" />
+      <label>पूरा पता व पिनकोड</label><textarea id="custAddr" rows="2" placeholder="मकान/गली, शहर, पिनकोड"></textarea>
       <label>पेमेंट तरीका</label>
       <select id="payMode" onchange="togglePaymentBox()">
         <option value="Cash on Delivery (COD)">Cash on Delivery (COD)</option>
         <option value="Online Payment (Pending Setup)">Online Payment (फिलहाल पेंडिंग / जल्द चालू होगा)</option>
       </select>
-
       <div id="onlinePayInfo" class="pay-box" style="display:none;">
         <strong>Online Payment फिलहाल पेंडिंग है:</strong>
-        <div style="margin-top:4px;">अभी डायरेक्ट ऑनलाइन पेमेंट गेटवे/QR चालू नहीं किया गया है। आप चाहें तो <strong>Cash on Delivery (COD)</strong> चुन सकते हैं या ऑर्डर सबमिट कर सकते हैं—आपका Online Payment अनुरोध दर्ज कर लिया जाएगा ताकि हम जल्द चालू कर सकें।</div>
+        <div style="margin-top:4px;">अभी डायरेक्ट ऑनलाइन पेमेंट गेटवे/QR चालू नहीं किया गया है। आप चाहें तो <strong>Cash on Delivery (COD)</strong> चुन सकते हैं या ऑर्डर सबमिट कर सकते हैं।</div>
       </div>
-
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn" onclick="submitOrder()">ऑर्डर सबमिट करें</button>
         <button class="btn light" onclick="document.getElementById('orderBox').style.display='none'">रद्द करें</button>
       </div>
     </div>
-
     <div class="card" id="ownerPanel" style="display:none; border-color: var(--gold);">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
         <h3 style="margin:0;">bornwen Owner Control Panel</h3>
-        <button class="btn light" onclick="closeOwner()">बंद करें</button>
+        <div style="display:flex; gap:6px;">
+          <button class="btn mini" onclick="copyAllOrders()">सभी ऑर्डर कॉपी</button>
+          <button class="btn light" onclick="closeOwner()">बंद करें</button>
+        </div>
       </div>
-
-      <div id="onlineAttemptStats" class="stat-bar" style="margin-top:14px;">
-        Online Payment प्रयास: लोड हो रहा है...
-      </div>
-
+      <div id="onlineAttemptStats" class="stat-bar" style="margin-top:14px;">Online Payment प्रयास: लोड हो रहा है...</div>
       <h4>नया प्रोडक्ट जोड़ें (1–8 फ़ोटो लिंक के साथ)</h4>
-      <input id="pTitle" placeholder="प्रोडक्ट / आइटम का नाम (जैसे 4-Hoodie Combo या Baggy Pant)" />
+      <input id="pTitle" placeholder="प्रोडक्ट / आइटम का नाम" />
       <input id="pCat" placeholder="श्रेणी (कपड़े और कॉम्बो / पंखा व कूलर / घर व इलेक्ट्रॉनिक्स)" />
       <input id="pPrice" type="number" placeholder="COD / मूल कीमत (₹)" />
       <input id="pDisc" type="number" placeholder="ऑनलाइन छूट % (जैसे 18)" value="18" />
-
-      <label style="display:block; margin-top:4px;">फ़ोटो लिंक डालें (हर लाइन में 1 छोटा लिंक — 4 या 5 बंडल हों तो 4–5 लिंक डालें)</label>
-      <textarea id="pImgs" rows="4" placeholder="यहाँ अपनी फ़ोटो का छोटा https:// लिंक पेस्ट करें (एक लाइन में एक लिंक)"></textarea>
+      <textarea id="pImgs" rows="4" placeholder="फ़ोटो लिंक (एक लाइन में एक लिंक)"></textarea>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
         <button class="btn light" type="button" onclick="autoFormatPastedLinks()">लिंक साफ़ व सेट करें</button>
         <button class="btn light" type="button" onclick="copyPhotoLinks()">लिंक कॉपी करें</button>
         <button class="btn light" type="button" onclick="clearPhotoLinks()">लिंक साफ़ करें</button>
       </div>
       <button class="btn" onclick="addProduct()">प्रोडक्ट लाइव करें</button>
-
       <h4 style="margin-top:20px;">आए हुए ऑर्डर्स</h4>
       <div id="ordersList"></div>
     </div>
   </div>
-
   <div class="toast" id="toast"></div>
-    <script>
+  <script>
     const FILE_NAME = "index.html";
     const DB_URL = "https://bornwen-52a31-default-rtdb.asia-southeast1.firebasedatabase.app";
     const OWNER_PIN = "1234";
+    window.products = []; window.orders = [];
+    let products = window.products, orders = window.orders, activeCat = "सभी", selectedProduct = null, knownOrderIds = null, expandedOrderIds = new Set();
 
-    let products = [];
-    let orders = [];
-    let activeCat = "सभी";
-    let selectedProduct = null;
-
-    function toast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.style.display = "block";
-      clearTimeout(window._t);
-      window._t = setTimeout(() => { el.style.display = "none"; }, 2600);
+    function toast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.style.display = "block"; clearTimeout(window._t); window._t = setTimeout(() => { el.style.display = "none"; }, 2600); }
+    function copyTextSafe(txt, label) {
+      if (!txt) { toast("कॉपी करने के लिए डेटा नहीं है"); return; }
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(txt).then(() => toast(label || "कॉपी हो गया!")).catch(() => fallbackCopy(txt, label));
+      else fallbackCopy(txt, label);
     }
-
-    function cleanLinksList(rawText) {
-      return (rawText || "")
-        .split(/[\n,]+/)
-        .map(s => s.trim())
-        .filter(Boolean)
-        .slice(0, 8);
+    function fallbackCopy(txt, label) {
+      const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); toast(label || "कॉपी हो गया!"); } catch (e) {} document.body.removeChild(ta);
     }
-
-    function autoFormatPastedLinks() {
-      const box = document.getElementById("pImgs");
-      const links = cleanLinksList(box.value);
-      if (!links.length) {
-        toast("पहले फ़ोटो लिंक पेस्ट करें");
-        return;
+    function shareStoreLink() {
+      const url = window.location.origin + window.location.pathname;
+      if (navigator.share) navigator.share({ title: "bornwen Store", url }).catch(() => {});
+      else copyTextSafe(url, "स्टोर लिंक कॉपी हो गया!");
+    }
+    async function enableBrowserNotifications() {
+      if (!("Notification" in window)) { toast("इस ब्राउज़र में सिस्टम नोटिफिकेशन सपोर्ट नहीं है"); return; }
+      const perm = await Notification.requestPermission();
+      toast(perm === "granted" ? "नोटिफिकेशन चालू हो गया!" : "नोटिफिकेशन अनुमति नहीं मिली");
+    }
+    function playOrderAlert(o) {
+      try { const ctx = new (window.AudioContext || window.webkitAudioContext)(); const osc = ctx.createOscillator(); osc.frequency.value = 880; osc.connect(ctx.destination); osc.start(); setTimeout(() => osc.stop(), 200); } catch (e) {}
+      if ("Notification" in window && Notification.permission === "granted") {
+        try { new Notification("नया bornwen ऑर्डर!", { body: `${o.name || "ग्राहक"} • ${o.product || "प्रोडक्ट"} • ₹${o.price || 0}` }); } catch (e) {}
       }
-      box.value = links.join("\n");
-      toast(`${links.length} लिंक व्यवस्थित हो गए!`);
     }
-
-    function copyPhotoLinks() {
-      const val = document.getElementById("pImgs").value.trim();
-      if (!val) {
-        toast("कॉपी करने के लिए कोई लिंक नहीं है");
-        return;
-      }
-      navigator.clipboard?.writeText(val);
-      toast("लिंक कॉपी हो गया!");
+    function openOrderInbox() { const c = document.getElementById("orderInboxCard"); if (!c) return; c.style.display = c.style.display === "none" ? "block" : "none"; renderOrderInbox(); if (c.style.display === "block") c.scrollIntoView({ behavior: "smooth" }); }
+    function closeOrderInbox() { const c = document.getElementById("orderInboxCard"); if (c) c.style.display = "none"; }
+    function toggleOrderExpand(id) { if (expandedOrderIds.has(id)) expandedOrderIds.delete(id); else expandedOrderIds.add(id); renderOrderInbox(); }
+    function formatOrderText(o) {
+      return [`Product: ${o.product || "प्रोडक्ट"}`, `Bundle: ${o.bundle || "फ़ोटो / बंडल #1"}`, `Size: ${o.size || "Free Size"}`, `Price: ₹${o.price || 0}`, `Payment: ${o.payMode || "COD"} (${o.status || "Pending Verification"})`, `Name: ${o.name || ""}`, `Phone: ${o.phone || ""}`, `Address: ${o.addr || ""}`, `Photo: ${o.image || "N/A"}`].join("\n");
     }
-
-    function clearPhotoLinks() {
-      document.getElementById("pImgs").value = "";
-      toast("लिंक बॉक्स खाली कर दिया गया");
+    function copyAllOrders() {
+      if (!orders.length) { toast("कॉपी करने के लिए कोई ऑर्डर नहीं है"); return; }
+      copyTextSafe(orders.map((o, i) => `--- Order #${i + 1} ---\n${formatOrderText(o)}`).join("\n\n"), `सभी ${orders.length} ऑर्डर कॉपी हो गए!`);
     }
-
-    async function dbGet(path) {
-      const res = await fetch(`${DB_URL}/${path}.json`);
-      return res.json();
+    function renderOrderInbox() {
+      const badge = document.getElementById("notifCountBadge"); if (badge) badge.textContent = `(${orders.length})`;
+      const box = document.getElementById("orderNotifList"); if (!box) return;
+      if (!orders.length) { box.innerHTML = `<div class="sub">अभी कोई ऑर्डर नोटिफिकेशन नहीं है।</div>`; return; }
+      box.innerHTML = orders.map((o, idx) => {
+        const open = expandedOrderIds.has(o.id) || idx === 0, isPending = o.status !== "Paid Verified";
+        return `<div class="notif-item ${isPending ? 'unread' : ''}">
+          <div class="notif-head" onclick="toggleOrderExpand('${o.id}')">
+            <div><strong>#${orders.length - idx} ${o.name || "ग्राहक"}</strong><span class="badge ${isPending ? 'pending' : 'paid'}" style="margin-left:6px;">${o.status || 'Pending Verification'}</span><div class="sub">${o.product || "प्रोडक्ट"} • ₹${o.price || 0} • ${o.createdAt || ''}</div></div>
+            <span class="sub">${open ? 'छुपाएं ▲' : 'खोलें ▼'}</span>
+          </div>
+          ${open ? `<div style="margin-top:8px;">
+            <div class="field-row"><span><b>नाम:</b> ${o.name || "-"}</span><button class="btn light mini" onclick="copyOrderField('${o.id}','name','नाम कॉपी!')">नाम कॉपी</button></div>
+            <div class="field-row"><span><b>फ़ोन:</b> ${o.phone || "-"}</span><button class="btn light mini" onclick="copyOrderField('${o.id}','phone','फ़ोन कॉपी!')">फ़ोन कॉपी</button></div>
+            <div class="field-row"><span><b>पता:</b> ${o.addr || "-"}</span><button class="btn light mini" onclick="copyOrderField('${o.id}','addr','पता कॉपी!')">पता कॉपी</button></div>
+            <div class="field-row"><span><b>साइज / बंडल:</b> ${o.size || "Free Size"} • ${o.bundle || "#1"}</span><button class="btn light mini" onclick="copyOrderField('${o.id}','bundle','बंडल/साइज कॉपी!')">बंडल कॉपी</button></div>
+            <div class="copy-grid">
+              <button class="btn mini" onclick="copyOrderById('${o.id}')">पूरा ऑर्डर कॉपी</button>
+              <button class="btn light mini" onclick="copyOrderField('${o.id}','image','फ़ोटो लिंक कॉपी!')">फ़ोटो लिंक कॉपी</button>
+              ${isPending ? `<button class="btn light mini" onclick="markPaid('${o.id}')">Paid Verified</button>` : ''}
+            </div>
+          </div>` : ''}
+        </div>`;
+      }).join("");
     }
-
-    async function dbPost(path, data) {
-      const res = await fetch(`${DB_URL}/${path}.json`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data)
-      });
-      return res.json();
-    }
-
-    async function dbPatch(path, data) {
-      await fetch(`${DB_URL}/${path}.json`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data)
-      });
-    }
-
+    function copyOrderField(orderId, field, label) { const o = orders.find(item => item.id === orderId); if (!o) return; copyTextSafe(String(field === "bundle" ? `${o.size || "Free Size"} | ${o.bundle || "फ़ोटो / बंडल #1"}` : (o[field] || "")), label); }
+    function cleanLinksList(raw) { return (raw || "").split(/[\n,]+/).map(s => s.trim()).filter(Boolean).slice(0, 8); }
+    function autoFormatPastedLinks() { const box = document.getElementById("pImgs"); const links = cleanLinksList(box.value); if (!links.length) { toast("पहले फ़ोटो लिंक पेस्ट करें"); return; } box.value = links.join("\n"); toast(`${links.length} लिंक व्यवस्थित हो गए!`); }
+    function copyPhotoLinks() { copyTextSafe(document.getElementById("pImgs").value.trim(), "लिंक कॉपी हो गया!"); }
+    function clearPhotoLinks() { document.getElementById("pImgs").value = ""; toast("लिंक बॉक्स खाली कर दिया गया"); }
+    async function dbGet(p) { return (await fetch(`${DB_URL}/${p}.json`)).json(); }
+    async function dbPost(p, d) { return (await fetch(`${DB_URL}/${p}.json`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d) })).json(); }
+    async function dbPatch(p, d) { await fetch(`${DB_URL}/${p}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d) }); }
     async function loadCloudData() {
       try {
         const [pData, oData] = await Promise.all([dbGet("products"), dbGet("orders")]);
-        products = pData ? Object.entries(pData).map(([id, v]) => ({ id, ...v })) : [];
-        orders = oData ? Object.entries(oData).map(([id, v]) => ({ id, ...v })).reverse() : [];
+        products = pData ? Object.entries(pData).filter(([, v]) => v && typeof v === "object").map(([id, v]) => ({ id, ...v })) : [];
+        const nextOrders = oData ? Object.entries(oData).filter(([, v]) => v && typeof v === "object").map(([id, v]) => ({ id, ...v })).reverse() : [];
+        if (knownOrderIds !== null) {
+          const newOnes = nextOrders.filter(o => !knownOrderIds.has(o.id));
+          if (newOnes.length) { newOnes.forEach(o => expandedOrderIds.add(o.id)); playOrderAlert(newOnes[0]); toast(`🔔 नया ऑर्डर: ${newOnes[0].name || "ग्राहक"}`); }
+        }
+        knownOrderIds = new Set(nextOrders.map(o => o.id));
+        orders = nextOrders; window.products = products; window.orders = orders;
         document.getElementById("syncStatus").textContent = "Live Cloud Sync चालू है";
-        renderProducts();
-        renderOrders();
-      } catch (e) {
-        document.getElementById("syncStatus").textContent = "ऑफ़लाइन / नेटवर्क जांचें";
-      }
+        renderProducts(); renderOrders(); renderOrderInbox();
+      } catch (e) { document.getElementById("syncStatus").textContent = "ऑफ़लाइन / नेटवर्क जांचें"; }
     }
-
-    function setCat(cat) {
-      activeCat = cat;
-      renderProducts();
-    }
-
-    function getProductImages(p) {
-      if (Array.isArray(p.images) && p.images.length) return p.images;
-      if (p.image) return [p.image];
-      return ["https://via.placeholder.com/400x250?text=bornwen"];
-    }
-
+    function setCat(cat) { activeCat = cat; document.querySelectorAll(".cat-pill").forEach(b => b.classList.toggle("active", b.dataset.cat === cat)); renderProducts(); }
+    function getProductImages(p) { if (Array.isArray(p.images) && p.images.length) return p.images.filter(Boolean); if (p.image) return [p.image]; return ["https://via.placeholder.com/400x250?text=bornwen"]; }
     function changeCardPhoto(prodId, imgUrl, idx, thumbEl) {
-      const mainImg = document.getElementById(`main-img-${prodId}`);
-      if (mainImg) mainImg.src = imgUrl;
-      const card = thumbEl ? thumbEl.closest(".prod-card") : null;
-      if (card) {
-        card.dataset.selectedImg = imgUrl;
-        card.dataset.selectedIdx = String(idx || 0);
-        card.querySelectorAll(".thumb-img").forEach(t => t.classList.remove("active"));
-        if (thumbEl) thumbEl.classList.add("active");
-      }
-      if (selectedProduct && selectedProduct.id === prodId) {
-        selectedProduct.selectedImage = imgUrl;
-        selectedProduct.selectedBundle = `फ़ोटो / बंडल #${Number(idx || 0) + 1}`;
-        updateOrderPreviewUI();
-      }
+      const mainImg = document.getElementById(`main-img-${prodId}`); if (mainImg) mainImg.src = imgUrl;
+      const card = thumbEl?.closest(".prod-card");
+      if (card) { card.dataset.selectedImg = imgUrl; card.dataset.selectedIdx = String(idx || 0); card.querySelectorAll(".thumb-img").forEach(t => t.classList.remove("active")); thumbEl?.classList.add("active"); }
+      if (selectedProduct?.id === prodId) { selectedProduct.selectedImage = imgUrl; selectedProduct.selectedBundle = `फ़ोटो / बंडल #${Number(idx || 0) + 1}`; updateOrderPreviewUI(); }
     }
-
     function updateOrderPreviewUI() {
       if (!selectedProduct) return;
-      const imgEl = document.getElementById("orderPreviewImg");
-      const lblEl = document.getElementById("selBundleLabel");
-      const urlEl = document.getElementById("selImgUrlText");
-      const selEl = document.getElementById("custBundle");
-      if (imgEl) imgEl.src = selectedProduct.selectedImage || "";
-      if (lblEl) lblEl.textContent = `चुना गया: ${selectedProduct.selectedBundle || "फ़ोटो / बंडल #1"}`;
-      if (urlEl) urlEl.textContent = selectedProduct.selectedImage || "";
-      if (selEl && selectedProduct.selectedBundle) {
-        selEl.value = selectedProduct.selectedBundle;
-      }
+      document.getElementById("orderPreviewImg").src = selectedProduct.selectedImage || "";
+      document.getElementById("selBundleLabel").textContent = `चुना गया: ${selectedProduct.selectedBundle || "फ़ोटो / बंडल #1"}`;
+      document.getElementById("selImgUrlText").textContent = selectedProduct.selectedImage || "";
+      document.getElementById("custBundle").value = selectedProduct.selectedBundle || "फ़ोटो / बंडल #1";
     }
-
     function syncBundleFromSelect() {
       if (!selectedProduct) return;
-      const selEl = document.getElementById("custBundle");
-      const imgs = selectedProduct._imgs || getProductImages(selectedProduct);
-      const idx = Math.max(0, selEl.selectedIndex);
-      const chosenUrl = imgs[idx] || imgs[0] || "";
-      selectedProduct.selectedBundle = selEl.value;
-      selectedProduct.selectedImage = chosenUrl;
+      const sel = document.getElementById("custBundle"), imgs = selectedProduct._imgs || getProductImages(selectedProduct);
+      selectedProduct.selectedBundle = sel.value; selectedProduct.selectedImage = imgs[Math.max(0, sel.selectedIndex)] || imgs[0] || "";
       updateOrderPreviewUI();
     }
-
     function renderProducts() {
-      const grid = document.getElementById("productGrid");
-      const list = activeCat === "सभी" ? products : products.filter(p => p.category === activeCat);
-      if (!list.length) {
-        grid.innerHTML = `<div class="card" style="grid-column:1/-1;">इस श्रेणी में अभी प्रोडक्ट नहीं है। Owner Panel से प्रोडक्ट जोड़ें।</div>`;
-        return;
-      }
+      const grid = document.getElementById("productGrid"), list = activeCat === "सभी" ? products : products.filter(p => p.category === activeCat);
+      if (!list.length) { grid.innerHTML = `<div class="card" style="grid-column:1/-1;">इस श्रेणी में अभी प्रोडक्ट नहीं है।</div>`; return; }
+      const isOwnerOpen = document.getElementById("ownerPanel")?.style.display === "block";
       grid.innerHTML = list.map(p => {
-        const disc = Number(p.discount || 0);
-        const price = Number(p.price || 0);
-        const onlinePrice = Math.round(price * (1 - disc / 100));
-        const imgs = getProductImages(p);
-        const thumbsHtml = imgs.length > 1
-          ? `<div class="thumb-strip">${imgs.map((url, idx) => `<img class="thumb-img ${idx === 0 ? 'active' : ''}" src="${url}" alt="${p.title} ${idx + 1}" onclick="changeCardPhoto('${p.id}', '${url.replace(/'/g, "&#39;")}', ${idx}, this)" />`).join("")}</div>`
-          : "";
-
-        return `
-          <div class="card prod-card" data-selected-img="${imgs[0].replace(/"/g, "&quot;")}" data-selected-idx="0">
-            <div>
-              <div class="main-img-wrap">
-                ${disc > 0 ? `<span class="disc-tag">${disc}% छूट</span>` : ""}
-                <span class="brand-stamp">bornwen</span>
-                <img id="main-img-${p.id}" class="prod-img" src="${imgs[0]}" alt="${p.title}" />
-              </div>
-              ${thumbsHtml}
-              <div style="font-weight:700; font-size:15px; margin-top:10px;">${p.title}</div>
-              <div class="sub">${p.category || 'General'} • bornwen • ${imgs.length} फ़ोटो/बंडल</div>
-              <div class="price-row">
-                <span class="online-price">Online: ₹${onlinePrice}</span>
-                <span class="cod-price">COD: ₹${price}</span>
-              </div>
-            </div>
-            <button class="btn" style="width:100%; margin-top:12px;" onclick='startOrder(${JSON.stringify(p).replace(/'/g, "&#39;")})'>ऑर्डर करें</button>
+        const title = p.title || "प्रोडक्ट", cat = p.category || "General", disc = Number(p.discount || 0), price = Number(p.price || 0), onlinePrice = Math.round(price * (1 - disc / 100)), imgs = getProductImages(p);
+        const thumbs = imgs.length > 1 ? `<div class="thumb-strip">${imgs.map((u, i) => `<img class="thumb-img ${i === 0 ? 'active' : ''}" src="${u}" onclick="changeCardPhoto('${p.id}','${u.replace(/'/g, "&#39;")}',${i},this)" />`).join("")}</div>` : "";
+        return `<div class="card prod-card" data-prod-id="${p.id}">
+          <div>
+            <div class="main-img-wrap">${disc > 0 ? `<span class="disc-tag">${disc}% छूट</span>` : ""}<span class="brand-stamp">bornwen</span><img id="main-img-${p.id}" class="prod-img" src="${imgs[0]}" alt="${title}" /></div>
+            ${thumbs}<h3 class="prod-title">${title}</h3><div class="sub">${cat} • bornwen • ${imgs.length} फ़ोटो/बंडल</div>
+            <div class="price-row"><span class="online-price">Online: ₹${onlinePrice}</span><span class="cod-price">COD: ₹${price}</span></div>
           </div>
-        `;
+          <button class="btn" style="width:100%; margin-top:10px;" onclick="startOrderById('${p.id}')">ऑर्डर करें</button>
+          ${isOwnerOpen ? `<button class="btn light owner-del-btn" style="width:100%; margin-top:6px; border-color:#d9534f; color:#b52b27;" onclick="deleteProduct('${p.id}')">डिलीट करें</button>` : ""}
+        </div>`;
       }).join("");
+      grid.querySelectorAll(".prod-card").forEach((card, i) => {
+        const prod = list[i], img = card.querySelector("img.prod-img");
+        if (prod?.imgMode === "manual" && img) {
+          img.style.setProperty("object-fit", "contain", "important"); img.style.setProperty("object-position", "center center", "important");
+          img.style.setProperty("transform", "scale(1)", "important"); img.style.setProperty("filter", "none", "important");
+        }
+      });
     }
-
-    function togglePaymentBox() {
-      const mode = document.getElementById("payMode").value;
-      const box = document.getElementById("onlinePayInfo");
-      const isOnline = mode.includes("Online Payment");
-      box.style.display = isOnline ? "block" : "none";
-      if (isOnline) {
-        toast("Online Payment का विकल्प चुना गया (गिनती दर्ज होगी)");
-      }
-    }
-
+        function togglePaymentBox() { const m = document.getElementById("payMode").value; document.getElementById("onlinePayInfo").style.display = m.includes("Online Payment") ? "block" : "none"; }
+    function startOrderById(id) { const p = products.find(x => x.id === id); if (p) startOrder(p); }
     function startOrder(prod) {
-      const imgs = getProductImages(prod);
-      const mainImgEl = document.getElementById("main-img-" + prod.id);
-      const currentSrc = mainImgEl ? mainImgEl.src : imgs[0];
-      const foundIdx = Math.max(0, imgs.findIndex(u => u === currentSrc));
-
-      selectedProduct = {
-        ...prod,
-        _imgs: imgs,
-        selectedImage: currentSrc || imgs[0] || "",
-        selectedBundle: `फ़ोटो / बंडल #${foundIdx + 1}`
-      };
-
-      const bundleSel = document.getElementById("custBundle");
-      bundleSel.innerHTML = imgs.map((_, i) => `<option value="फ़ोटो / बंडल #${i + 1}">फ़ोटो / बंडल #${i + 1}</option>`).join("");
-      bundleSel.selectedIndex = foundIdx;
-
-      const disc = Number(prod.discount || 0);
-      const price = Number(prod.price || 0);
-      const onlinePrice = Math.round(price * (1 - disc / 100));
-      document.getElementById("selProdName").textContent = prod.title;
-      document.getElementById("selPriceInfo").textContent = `COD कीमत: ₹${price} | Online कीमत (जल्द): ₹${onlinePrice} (${disc}% छूट)`;
-      updateOrderPreviewUI();
-
-      document.getElementById("payMode").value = "Cash on Delivery (COD)";
-      document.getElementById("orderBox").style.display = "block";
-      togglePaymentBox();
-      document.getElementById("orderBox").scrollIntoView({ behavior: "smooth" });
+      const imgs = getProductImages(prod), mainImg = document.getElementById("main-img-" + prod.id), cur = mainImg ? mainImg.src : imgs[0], idx = Math.max(0, imgs.findIndex(u => u === cur));
+      selectedProduct = { ...prod, _imgs: imgs, selectedImage: cur || imgs[0] || "", selectedBundle: `फ़ोटो / बंडल #${idx + 1}` };
+      const sel = document.getElementById("custBundle"); sel.innerHTML = imgs.map((_, i) => `<option value="फ़ोटो / बंडल #${i + 1}">फ़ोटो / बंडल #${i + 1}</option>`).join(""); sel.selectedIndex = idx;
+      const disc = Number(prod.discount || 0), price = Number(prod.price || 0);
+      document.getElementById("selProdName").textContent = prod.title || "प्रोडक्ट";
+      document.getElementById("selPriceInfo").textContent = `COD कीमत: ₹${price} | Online कीमत: ₹${Math.round(price * (1 - disc / 100))} (${disc}% छूट)`;
+      updateOrderPreviewUI(); document.getElementById("payMode").value = "Cash on Delivery (COD)"; document.getElementById("orderBox").style.display = "block"; togglePaymentBox(); document.getElementById("orderBox").scrollIntoView({ behavior: "smooth" });
     }
-
     async function submitOrder() {
-      const name = document.getElementById("custName").value.trim();
-      const phone = document.getElementById("custPhone").value.trim();
-      const addr = document.getElementById("custAddr").value.trim();
+      const name = document.getElementById("custName").value.trim(), phone = document.getElementById("custPhone").value.trim(), addr = document.getElementById("custAddr").value.trim();
+      if (!name || !phone || !addr || !selectedProduct) { toast("कृपया नाम, नंबर और पता भरें"); return; }
       const payMode = document.getElementById("payMode").value;
-      const size = document.getElementById("custSize").value || "Free Size";
-      const bundle = document.getElementById("custBundle").value || (selectedProduct?.selectedBundle || "फ़ोटो / बंडल #1");
-      const chosenImg = selectedProduct?.selectedImage || "";
-      const onlineRequested = payMode.includes("Online Payment");
-
-      if (!name || !phone || !addr || !selectedProduct) {
-        toast("कृपया नाम, नंबर और पता भरें");
-        return;
-      }
-      await dbPost("orders", {
-        product: selectedProduct.title,
-        bundle,
-        size,
-        image: chosenImg,
-        price: selectedProduct.price,
-        payMode,
-        onlineRequested,
-        name,
-        phone,
-        addr,
-        status: "Pending Verification",
-        createdAt: new Date().toLocaleString("hi-IN")
-      });
-      document.getElementById("custName").value = "";
-      document.getElementById("custPhone").value = "";
-      document.getElementById("custAddr").value = "";
-      document.getElementById("orderBox").style.display = "none";
-      toast("ऑर्डर दर्ज हो गया!");
-      loadCloudData();
+      const payload = { product: selectedProduct.title || "प्रोडक्ट", bundle: document.getElementById("custBundle").value, size: document.getElementById("custSize").value || "Free Size", image: selectedProduct.selectedImage || "", price: Number(selectedProduct.price || 0), payMode, onlineRequested: payMode.includes("Online Payment"), name, phone, addr, status: "Pending Verification", createdAt: new Date().toLocaleString("hi-IN") };
+      copyTextSafe(formatOrderText(payload), "ऑर्डर कॉपी हो गया!");
+      await dbPost("orders", payload);
+      ["custName","custPhone","custAddr"].forEach(id => document.getElementById(id).value = "");
+      document.getElementById("orderBox").style.display = "none"; toast("ऑर्डर दर्ज हो गया!"); loadCloudData();
     }
-
-    function openOwnerModal() {
-      const pin = prompt("Owner PIN डालें (Default: 1234):");
-      if (pin === OWNER_PIN) {
-        document.getElementById("ownerPanel").style.display = "block";
-        document.getElementById("ownerPanel").scrollIntoView({ behavior: "smooth" });
-        renderOrders();
-      } else if (pin !== null) {
-        toast("गलत PIN!");
-      }
-    }
-
-    function closeOwner() {
-      document.getElementById("ownerPanel").style.display = "none";
-    }
-
+    function openOwnerModal() { if (prompt("Owner PIN डालें (Default: 1234):") === OWNER_PIN) { document.getElementById("ownerPanel").style.display = "block"; renderProducts(); renderOrders(); } }
+    function closeOwner() { document.getElementById("ownerPanel").style.display = "none"; renderProducts(); }
     async function addProduct() {
-      const title = document.getElementById("pTitle").value.trim();
-      const category = document.getElementById("pCat").value.trim() || "कपड़े और कॉम्बो";
-      const price = Number(document.getElementById("pPrice").value || 0);
-      const discount = Number(document.getElementById("pDisc").value || 0);
-      const rawImgs = document.getElementById("pImgs").value || "";
-      const images = cleanLinksList(rawImgs);
-
-      if (!title || !price) {
-        toast("प्रोडक्ट का नाम और कीमत डालें");
-        return;
-      }
-      await dbPost("products", {
-        title,
-        category,
-        price,
-        discount,
-        images,
-        image: images[0] || ""
-      });
-      document.getElementById("pTitle").value = "";
-      document.getElementById("pPrice").value = "";
-      document.getElementById("pImgs").value = "";
-      toast("प्रोडक्ट लाइव हो गया!");
-      loadCloudData();
+      const title = document.getElementById("pTitle").value.trim(), price = Number(document.getElementById("pPrice").value || 0), images = cleanLinksList(document.getElementById("pImgs").value);
+      if (!title || !price) { toast("नाम और कीमत डालें"); return; }
+      await dbPost("products", { title, category: document.getElementById("pCat").value.trim() || "कपड़े और कॉम्बो", price, discount: Number(document.getElementById("pDisc").value || 0), images, image: images[0] || "", imgMode: document.getElementById("pImgMode")?.value || "auto" });
+      ["pTitle","pPrice","pImgs"].forEach(id => document.getElementById(id).value = ""); toast("प्रोडक्ट लाइव हो गया!"); loadCloudData();
     }
-
-    async function markPaid(id) {
-      await dbPatch(`orders/${id}`, { status: "Paid Verified" });
-      toast("Paid Verified मार्क हो गया");
-      loadCloudData();
-    }
-
-    function copyForMeesho(o) {
-      const txt = `Product: ${o.product}
-Bundle/Photo: ${o.bundle || "फ़ोटो / बंडल #1"}
-Size: ${o.size || "Free Size"}
-Photo Link: ${o.image || "N/A"}
-Payment: ${o.payMode} (${o.status})
-Customer: ${o.name}
-Phone: ${o.phone}
-Address: ${o.addr}`;
-      navigator.clipboard?.writeText(txt);
-      toast("Meesho के लिए ऑर्डर कॉपी हो गया!");
-    }
-
+    async function markPaid(id) { await dbPatch(`orders/${id}`, { status: "Paid Verified" }); toast("Paid Verified"); loadCloudData(); }
+    function copyForMeesho(o) { copyTextSafe(formatOrderText(o), "Meesho के लिए कॉपी हो गया!"); }
+    function copyOrderById(id) { const o = orders.find(x => x.id === id); if (o) copyForMeesho(o); }
+    async function deleteProduct(id) { await fetch(`${DB_URL}/products/${id}.json`, { method: "DELETE" }); toast("प्रोडक्ट हटा दिया गया!"); loadCloudData(); }
     function renderOrders() {
-      const statBox = document.getElementById("onlineAttemptStats");
-      const onlineCount = orders.filter(o => o.onlineRequested || String(o.payMode || "").includes("Online Payment")).length;
-      if (statBox) {
-        statBox.innerHTML = `<strong>Online Payment चुनाव/प्रयास:</strong> कुल <strong>${onlineCount}</strong> ऑर्डर्स में ग्राहक ने Online Payment चुना (कुल ऑर्डर: ${orders.length}) • 10–12 प्रयास होने पर आप ऑनलाइन पेमेंट चालू कर सकते हैं।`;
-      }
-
-      const box = document.getElementById("ordersList");
-      if (!box) return;
-      if (!orders.length) {
-        box.innerHTML = `<div class="sub">अभी कोई ऑर्डर नहीं आया है।</div>`;
-        return;
-      }
-      box.innerHTML = orders.map(o => `
-        <div class="card" style="padding:12px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <strong>${o.product} — ₹${o.price}</strong>
-            <span class="badge ${o.status === 'Paid Verified' ? 'paid' : 'pending'}">${o.status}</span>
-          </div>
-          <div class="sub" style="margin-top:4px;">${o.bundle || 'फ़ोटो / बंडल #1'} • साइज: <strong>${o.size || 'Free Size'}</strong> • ${o.payMode} • ${o.createdAt || ''}</div>
-          ${o.image ? `<div style="margin-top:8px; display:flex; align-items:center; gap:8px;"><img src="${o.image}" style="width:48px; height:48px; object-fit:cover; border-radius:8px; border:1px solid #E8DEC8;" /><span class="sub" style="word-break:break-all;">${o.image}</span></div>` : ""}
-          <div style="font-size:13px; margin-top:6px;">${o.name} (${o.phone})<br/>${o.addr}</div>
-          <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
-            ${o.status !== 'Paid Verified' ? `<button class="btn" onclick="markPaid('${o.id}')">Paid Verified</button>` : ''}
-            <button class="btn light" onclick='copyForMeesho(${JSON.stringify(o).replace(/'/g, "&#39;")})'>Copy for Meesho</button>
-          </div>
+      const stat = document.getElementById("onlineAttemptStats"), count = orders.filter(o => o.onlineRequested || String(o.payMode || "").includes("Online Payment")).length;
+      if (stat) stat.innerHTML = `<strong>Online Payment प्रयास:</strong> <strong>${count}</strong> / कुल ऑर्डर: ${orders.length}`;
+      const box = document.getElementById("ordersList"); if (!box) return;
+      if (!orders.length) { box.innerHTML = `<div class="sub">अभी कोई ऑर्डर नहीं है।</div>`; return; }
+      box.innerHTML = orders.map(o => `<div class="card" style="padding:12px;">
+        <div style="display:flex; justify-content:space-between; gap:8px;"><strong>${o.product || "प्रोडक्ट"} — ₹${o.price || 0}</strong><span class="badge ${o.status === 'Paid Verified' ? 'paid' : 'pending'}">${o.status || 'Pending Verification'}</span></div>
+        <div class="sub">${o.bundle || '#1'} • साइज: <b>${o.size || 'Free Size'}</b> • ${o.payMode || ''} • ${o.createdAt || ''}</div>
+        <div style="font-size:13px; margin-top:6px;">${o.name || ''} (${o.phone || ''})<br/>${o.addr || ''}</div>
+        <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
+          ${o.status !== 'Paid Verified' ? `<button class="btn mini" onclick="markPaid('${o.id}')">Paid Verified</button>` : ''}
+          <button class="btn light mini" onclick="copyOrderById('${o.id}')">पूरा कॉपी</button>
+          <button class="btn light mini" onclick="copyOrderField('${o.id}','name','नाम कॉपी!')">नाम</button>
+          <button class="btn light mini" onclick="copyOrderField('${o.id}','phone','फ़ोन कॉपी!')">फ़ोन</button>
+          <button class="btn light mini" onclick="copyOrderField('${o.id}','addr','पता कॉपी!')">पता</button>
         </div>
-      `).join("");
+      </div>`).join("");
     }
-    async function deleteProduct(id) {
-      await fetch(`${DB_URL}/products/${id}.json`, { method: "DELETE" });
-      toast("प्रोडक्ट हटा दिया गया!");
-      loadCloudData();
-    }
+    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    loadCloudData(); setInterval(loadCloudData, 8000);
 
-    (function enableOwnerDeleteButtons() {
-      const origRender = window.renderProducts;
-      if (typeof origRender !== "function") return;
-      window.renderProducts = function () {
-        origRender();
-        const isOwnerOpen = document.getElementById("ownerPanel")?.style.display === "block";
-        if (!isOwnerOpen) return;
-        const cards = document.querySelectorAll("#productGrid .prod-card");
-        const list = (typeof activeCat !== "undefined" && activeCat === "सभी")
-          ? products
-          : products.filter(p => p.category === activeCat);
-        cards.forEach((card, i) => {
-          const prod = list[i];
-          if (!prod || card.querySelector(".owner-del-btn")) return;
-          const btn = document.createElement("button");
-          btn.className = "btn light owner-del-btn";
-          btn.style.cssText = "width:100%; margin-top:6px; border-color:#d9534f; color:#b52b27;";
-          btn.textContent = "डिलीट करें";
-          btn.onclick = () => deleteProduct(prod.id);
-          card.appendChild(btn);
+    (function bornwenAllInOne() {
+      const STORAGE_KEY = "bw_last_order", SEEN_KEY = "bw_seen_order_states", ownerPanel = document.getElementById("ownerPanel"), imgInput = document.getElementById("pImgs");
+      let modeSelect = document.getElementById("pImgMode");
+      if (ownerPanel && imgInput && !modeSelect) {
+        const wrap = document.createElement("div"); wrap.style.cssText = "margin:8px 0 10px;display:flex;flex-direction:column;gap:8px;";
+        modeSelect = document.createElement("select"); modeSelect.id = "pImgMode";
+        modeSelect.innerHTML = `<option value="auto">फ़ोटो मोड: Auto</option><option value="manual">फ़ोटो मोड: Manual / Canva</option>`;
+        const canvaBtn = document.createElement("a"); canvaBtn.href = "https://www.canva.com/"; canvaBtn.target = "_blank"; canvaBtn.className = "btn light"; canvaBtn.style.cssText = "text-align:center;text-decoration:none;display:block;"; canvaBtn.textContent = "Canva खोलें";
+        wrap.append(modeSelect, canvaBtn); imgInput.insertAdjacentElement("afterend", wrap);
+      }
+      let modal = document.getElementById("bwLightbox");
+      if (!modal) {
+        modal = document.createElement("div"); modal.id = "bwLightbox";
+        modal.innerHTML = `<div id="bwLightboxBox"><div style="display:flex;justify-content:space-between;margin-bottom:8px;"><strong id="bwLightboxTitle">प्रीव्यू</strong><button id="bwLightboxClose" class="btn light mini">बंद करें</button></div><div id="bwLightboxImgWrap"><img id="bwLightboxImg" src="" /></div><div style="display:flex;justify-content:space-between;margin-top:8px;font-size:12px;"><span>ज़ूम (1x / 1.9x)</span><button id="bwZoomToggle" class="btn light mini">ज़ूम</button></div></div>`;
+        document.body.appendChild(modal);
+        const imgEl = document.getElementById("bwLightboxImg"), toggle = () => imgEl.classList.toggle("zoomed");
+        imgEl.onclick = toggle; document.getElementById("bwZoomToggle").onclick = toggle;
+        document.getElementById("bwLightboxClose").onclick = () => { imgEl.classList.remove("zoomed"); modal.classList.remove("open"); };
+        modal.onclick = e => { if (e.target === modal) { imgEl.classList.remove("zoomed"); modal.classList.remove("open"); } };
+        document.addEventListener("click", e => {
+          const cardImg = e.target.closest("#productGrid .prod-card img.prod-img"); if (!cardImg) return;
+          document.getElementById("bwLightboxTitle").textContent = cardImg.closest(".prod-card")?.querySelector(".prod-title")?.textContent || "प्रीव्यू";
+          imgEl.src = cardImg.currentSrc || cardImg.src; imgEl.classList.remove("zoomed"); modal.classList.add("open");
         });
-      };
-    })();
-      
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch((err) => {
-          console.log("SW registration failed:", err);
-        });
-      });
-    }
-
-    loadCloudData();
-    setInterval(loadCloudData, 8000);
-     (function bornwenAllInOne() {
-  const STORAGE_KEY = "bw_last_order";
-  const SEEN_KEY = "bw_seen_order_states";
-
-  const ownerPanel = document.getElementById("ownerPanel");
-  const imgInput = document.getElementById("pImgs");
-  let modeSelect = document.getElementById("pImgMode");
-
-  if (ownerPanel && imgInput && !modeSelect) {
-    const helperWrap = document.createElement("div");
-    helperWrap.style.cssText = "margin-top:8px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px;";
-
-    modeSelect = document.createElement("select");
-    modeSelect.id = "pImgMode";
-    modeSelect.innerHTML = `
-      <option value="auto">फ़ोटो मोड: Auto (कोड अपने आप सेट करेगा)</option>
-      <option value="manual">फ़ोटो मोड: Manual / Canva (खुद एडिट की हुई फ़ोटो, बिना ज़ूम)</option>
-    `;
-
-    const canvaBtn = document.createElement("a");
-    canvaBtn.href = "https://www.canva.com/";
-    canvaBtn.target = "_blank";
-    canvaBtn.rel = "noopener noreferrer";
-    canvaBtn.className = "btn light";
-    canvaBtn.style.cssText = "text-align:center;text-decoration:none;display:block;";
-    canvaBtn.textContent = "Canva खोलें (खुद फ़ोटो एडिट करने के लिए)";
-
-    helperWrap.appendChild(modeSelect);
-    helperWrap.appendChild(canvaBtn);
-    imgInput.insertAdjacentElement("afterend", helperWrap);
-  }
-
-  let modal = document.getElementById("bwLightbox");
-  if (!modal) {
-    modal = document.createElement("div");
-    modal.id = "bwLightbox";
-    modal.innerHTML = `
-      <div id="bwLightboxBox">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <strong id="bwLightboxTitle" style="font-size:14px;">प्रोडक्ट प्रीव्यू</strong>
-          <button id="bwLightboxClose" class="btn light" style="padding:4px 10px;">बंद करें</button>
-        </div>
-        <div id="bwLightboxImgWrap">
-          <img id="bwLightboxImg" src="" alt="Preview" />
-        </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:#555;">
-          <span>फ़ोटो पर क्लिक करें: ज़ूम (1x / 1.9x)</span>
-          <button id="bwZoomToggle" class="btn light" style="padding:4px 10px;">ज़ूम ऑन/ऑफ़</button>
-        </div>
-      </div>
-    `;
-    document.body.appendChild(modal);
-
-    const imgEl = document.getElementById("bwLightboxImg");
-    const zoomBtn = document.getElementById("bwZoomToggle");
-    const closeBtn = document.getElementById("bwLightboxClose");
-    const toggleZoom = () => imgEl.classList.toggle("zoomed");
-
-    imgEl.addEventListener("click", toggleZoom);
-    zoomBtn.addEventListener("click", toggleZoom);
-    closeBtn.addEventListener("click", () => {
-      imgEl.classList.remove("zoomed");
-      modal.classList.remove("open");
-    });
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) {
-        imgEl.classList.remove("zoomed");
-        modal.classList.remove("open");
       }
-    });
-
-    document.addEventListener("click", (e) => {
-      const cardImg = e.target.closest("#productGrid .prod-card img.prod-img");
-      if (!cardImg) return;
-      const card = cardImg.closest(".prod-card");
-      const heading = card ? card.querySelector("h3, .prod-title") : null;
-      document.getElementById("bwLightboxTitle").textContent = heading ? heading.textContent.trim() : "प्रोडक्ट प्रीव्यू";
-      imgEl.src = cardImg.currentSrc || cardImg.src;
-      imgEl.classList.remove("zoomed");
-      modal.classList.add("open");
-    });
-  }
-
-  window.bwFormatOrderStatus = function (status) {
-    const map = {
-      pending: "आपका ऑर्डर मिल गया है (रिव्यू में)",
-      confirmed: "आपका ऑर्डर कन्फ़र्म हो गया है",
-      packed: "आपका ऑर्डर पैक हो रहा है",
-      shipped: "आपका ऑर्डर डिलीवरी के लिए निकला",
-      delivered: "आपका ऑर्डर डिलीवर हो गया"
-    };
-    return map[status] || "आपका ऑर्डर मिल गया है";
-  };
-
-  let banner = document.getElementById("bwOrderReturnBanner");
-  if (!banner) {
-    banner = document.createElement("div");
-    banner.id = "bwOrderReturnBanner";
-    banner.style.cssText = `
-      display:none;margin:10px 12px;padding:10px 12px;border-radius:12px;
-      background:#E4F6EC;border:1px solid #1F7A4C;color:#144A2E;font-size:13px;
-    `;
-    const grid = document.getElementById("productGrid");
-    (grid?.parentElement || document.body).insertBefore(banner, grid || null);
-  }
-
-  const getSeenMap = () => {
-    try { return JSON.parse(localStorage.getItem(SEEN_KEY) || "{}"); } catch (e) { return {}; }
-  };
-  const markSeen = (id, status) => {
-    if (!id) return;
-    const m = getSeenMap();
-    m[id] = status || "pending";
-    localStorage.setItem(SEEN_KEY, JSON.stringify(m));
-  };
-  const isSeen = (id, status) => getSeenMap()[id] === (status || "pending");
-  const hideBannerSeen = (obj) => {
-    banner.style.display = "none";
-    if (obj && obj.id) markSeen(obj.id, obj.status || "pending");
-  };
-
-  function showBannerOnce(obj, force) {
-    if (!obj || !obj.id) return;
-    const st = obj.status || "pending";
-    if (!force && isSeen(obj.id, st)) {
-      banner.style.display = "none";
-      return;
-    }
-    banner.style.display = "block";
-    banner.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <div>
-          <strong>${window.bwFormatOrderStatus(st)}!</strong>
-          <div>ID: <b>${obj.id}</b></div>
-        </div>
-        <button id="bwHideOrderBanner" class="btn light" style="padding:4px 9px;font-size:12px;">ठीक है</button>
-      </div>
-    `;
-    document.getElementById("bwHideOrderBanner")?.addEventListener("click", () => hideBannerSeen(obj));
-    clearTimeout(window.__bwBannerTimer);
-    window.__bwBannerTimer = setTimeout(() => hideBannerSeen(obj), 6000);
-  }
-
-  const origFetch = window.fetch;
-  window.fetch = async function (url, options) {
-    const opts = options ? { ...options } : options;
-    if (opts && opts.method === "POST" && typeof opts.body === "string") {
-      try {
-        const parsed = JSON.parse(opts.body);
-        if (modeSelect && typeof url === "string" && url.includes("products")) {
-          parsed.imgMode = modeSelect.value || "auto";
-          opts.body = JSON.stringify(parsed);
-        }
-      } catch (e) {}
-    }
-    const res = await origFetch.call(this, url, opts);
-    try {
-      if (opts && opts.method === "POST" && typeof url === "string" && url.includes("orders")) {
-        const body = typeof opts.body === "string" ? JSON.parse(opts.body) : {};
-        const saved = {
-          id: body.orderId || body.id || ("BW-" + Date.now().toString().slice(-6)),
-          phone: body.phone || body.mobile || "",
-          status: "pending",
-          time: Date.now()
-        };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-        showBannerOnce(saved, true);
+      let banner = document.getElementById("bwOrderReturnBanner");
+      if (!banner) {
+        banner = document.createElement("div"); banner.id = "bwOrderReturnBanner";
+        banner.style.cssText = "display:none;margin:10px 12px;padding:10px 12px;border-radius:12px;background:#E4F6EC;border:1px solid #1F7A4C;color:#144A2E;font-size:13px;";
+        const grid = document.getElementById("productGrid"); (grid?.parentElement || document.body).insertBefore(banner, grid || null);
       }
-    } catch (e) {}
-    return res;
-  };
-
-  if (typeof window.renderProducts === "function" && !window.__bwRenderWrapped) {
-    window.__bwRenderWrapped = true;
-    const origRender = window.renderProducts;
-    window.renderProducts = function () {
-      origRender();
-      const cards = document.querySelectorAll("#productGrid .prod-card");
-      const list = (typeof activeCat !== "undefined" && activeCat === "सभी")
-        ? products
-        : (Array.isArray(window.products) ? products.filter(p => p.category === activeCat) : []);
-      cards.forEach((card, i) => {
-        const prod = list[i];
-        const img = card.querySelector("img.prod-img");
-        if (!prod || !img) return;
-        if (prod.imgMode === "manual") {
-          img.style.setProperty("object-fit", "contain", "important");
-          img.style.setProperty("object-position", "center center", "important");
-          img.style.setProperty("transform", "scale(1)", "important");
-          img.style.setProperty("filter", "none", "important");
+      const getSeen = () => { try { return JSON.parse(localStorage.getItem(SEEN_KEY) || "{}"); } catch (e) { return {}; } };
+      const hideBanner = obj => { banner.style.display = "none"; if (obj?.id) { const m = getSeen(); m[obj.id] = obj.status || "pending"; localStorage.setItem(SEEN_KEY, JSON.stringify(m)); } };
+      function showBannerOnce(obj, force) {
+        if (!obj?.id) return; const st = obj.status || "pending";
+        if (!force && getSeen()[obj.id] === st) { banner.style.display = "none"; return; }
+        banner.style.display = "block";
+        banner.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div><strong>आपका ऑर्डर मिल गया है!</strong><div>ID: <b>${obj.id}</b></div></div><button id="bwHideOrderBanner" class="btn light mini">ठीक है</button></div>`;
+        document.getElementById("bwHideOrderBanner")?.addEventListener("click", () => hideBanner(obj));
+        clearTimeout(window.__bwBannerTimer); window.__bwBannerTimer = setTimeout(() => hideBanner(obj), 6000);
+      }
+      const origFetch = window.fetch;
+      window.fetch = async function (url, options) {
+        const opts = options ? { ...options } : options;
+        if (opts?.method === "POST" && typeof opts.body === "string") {
+          try { const p = JSON.parse(opts.body); if (modeSelect && String(url).includes("products")) { p.imgMode = modeSelect.value || "auto"; opts.body = JSON.stringify(p); } } catch (e) {}
         }
-      });
-    };
-  }
-
-  let lastOrderCount = null;
-  function checkOrdersAndBanner() {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      try {
-        const saved = JSON.parse(raw);
-        if (Array.isArray(window.orders)) {
-          const match = window.orders.find(o =>
-            (o.orderId && o.orderId === saved.id) ||
-            (o.id && o.id === saved.id) ||
-            (saved.phone && (o.phone === saved.phone || o.mobile === saved.phone))
-          );
-          if (match && match.status) {
-            saved.status = match.status;
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-          }
-        }
-        showBannerOnce(saved, false);
-      } catch (e) {}
-    }
-
-    if (Array.isArray(window.orders)) {
-      if (lastOrderCount !== null && window.orders.length > lastOrderCount) {
-        if (typeof showToast === "function") showToast("नया ऑर्डर आया है! Owner Panel चेक करें।");
+        const res = await origFetch.call(this, url, opts);
         try {
-          const ctx = new (window.AudioContext || window.webkitAudioContext)();
-          const osc = ctx.createOscillator();
-          osc.frequency.value = 880;
-          osc.connect(ctx.destination);
-          osc.start();
-          setTimeout(() => osc.stop(), 180);
+          if (opts?.method === "POST" && String(url).includes("orders")) {
+            const b = JSON.parse(opts.body || "{}"), saved = { id: b.orderId || b.id || ("BW-" + Date.now().toString().slice(-6)), phone: b.phone || "", status: "pending" };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); showBannerOnce(saved, true);
+          }
         } catch (e) {}
+        return res;
+      };
+      window.addEventListener("load", () => setTimeout(() => {
+        try { const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); if (s) showBannerOnce(s, false); } catch (e) {}
+      }, 1200));
+    })();
+
+    (function setupAutoPhotoBackdrop() {
+      const cache = new Map();
+      function apply(wrap, img) {
+        const src = img?.currentSrc || img?.src; if (!wrap || !src) return;
+        if (cache.has(src)) { wrap.style.background = cache.get(src); return; }
+        const probe = new Image(); probe.crossOrigin = "anonymous";
+        probe.onload = function () {
+          try {
+            const c = document.createElement("canvas"); c.width = c.height = 24; const ctx = c.getContext("2d"); ctx.drawImage(probe, 0, 0, 24, 24);
+            const d = ctx.getImageData(0, 0, 24, 24).data; let r = 0, g = 0, b = 0, n = 0;
+            for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 40) continue; r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
+            if (!n) return; r = Math.round(r / n); g = Math.round(g / n); b = Math.round(b / n);
+            const bg = `radial-gradient(circle at 50% 35%, rgba(${r},${g},${b},0.22) 0%, rgb(${Math.min(248,Math.round(r*0.45+245*0.55))},${Math.min(248,Math.round(g*0.45+242*0.55))},${Math.min(248,Math.round(b*0.45+236*0.55))}) 78%)`;
+            cache.set(src, bg); wrap.style.background = bg;
+          } catch (e) { wrap.style.background = "radial-gradient(circle, #ffffff 35%, #F3ECE0 100%)"; }
+        };
+        probe.onerror = () => { wrap.style.background = "radial-gradient(circle, #ffffff 35%, #F3ECE0 100%)"; };
+        probe.src = src;
       }
-      lastOrderCount = window.orders.length;
-    }
-  }
-
-  window.addEventListener("load", () => setTimeout(checkOrdersAndBanner, 1200));
-  setInterval(checkOrdersAndBanner, 4000);
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw && banner.style.display !== "none") {
-        try { hideBannerSeen(JSON.parse(raw)); } catch (e) {}
+      function run() {
+        document.querySelectorAll("#productGrid .prod-card").forEach(card => {
+          const wrap = card.querySelector(".main-img-wrap"), img = card.querySelector("img.prod-img");
+          if (wrap && img) { apply(wrap, img); if (!img.dataset.bwBgBound) { img.dataset.bwBgBound = "1"; img.addEventListener("load", () => apply(wrap, img)); } }
+        });
       }
-    } else {
-      checkOrdersAndBanner();
-    }
-  });
-})();
-  (function setupAutoPhotoBackdrop() {
-  const cache = new Map();
-
-  function applyBackdrop(wrap, img) {
-    if (!wrap || !img) return;
-    const src = img.currentSrc || img.src;
-    if (!src) return;
-
-    if (cache.has(src)) {
-      wrap.style.background = cache.get(src);
-      return;
-    }
-
-    const probe = new Image();
-    probe.crossOrigin = "anonymous";
-    probe.onload = function () {
-      try {
-        const canvas = document.createElement("canvas");
-        canvas.width = 24;
-        canvas.height = 24;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(probe, 0, 0, 24, 24);
-        const data = ctx.getImageData(0, 0, 24, 24).data;
-
-        let r = 0, g = 0, b = 0, count = 0;
-        for (let i = 0; i < data.length; i += 4) {
-          const a = data[i + 3];
-          if (a < 40) continue;
-          r += data[i];
-          g += data[i + 1];
-          b += data[i + 2];
-          count++;
-        }
-
-        if (!count) return;
-        r = Math.round(r / count);
-        g = Math.round(g / count);
-        b = Math.round(b / count);
-
-        // बहुत डार्क या बहुत सफेद रंग को थोड़ा बैलेंस करें ताकि फ़ोटो उभरकर दिखे
-        const softR = Math.min(248, Math.round(r * 0.45 + 245 * 0.55));
-        const softG = Math.min(248, Math.round(g * 0.45 + 242 * 0.55));
-        const softB = Math.min(248, Math.round(b * 0.45 + 236 * 0.55));
-
-        const bg = `radial-gradient(circle at 50% 35%, rgba(${r},${g},${b},0.22) 0%, rgb(${softR},${softG},${softB}) 78%)`;
-        cache.set(src, bg);
-        wrap.style.background = bg;
-      } catch (e) {
-        // CORS ब्लॉक हो तो बिना एरर के नॉर्मल बैकग्राउंड रहने दें
-        wrap.style.background = "radial-gradient(circle, #ffffff 35%, #F3ECE0 100%)";
-      }
-    };
-    probe.onerror = function () {
-      wrap.style.background = "radial-gradient(circle, #ffffff 35%, #F3ECE0 100%)";
-    };
-    probe.src = src;
-  }
-
-  function run() {
-    document.querySelectorAll("#productGrid .prod-card").forEach((card) => {
-      const wrap = card.querySelector(".main-img-wrap");
-      const img = card.querySelector("img.prod-img");
-      if (wrap && img) {
-        applyBackdrop(wrap, img);
-        if (!img.dataset.bwBgBound) {
-          img.dataset.bwBgBound = "1";
-          img.addEventListener("load", () => applyBackdrop(wrap, img));
-        }
-      }
-    });
-  }
-
-  window.addEventListener("load", () => setTimeout(run, 800));
-  setInterval(run, 2500);
-})();  
+      window.addEventListener("load", () => setTimeout(run, 800)); setInterval(run, 2500);
+    })();
   </script>
 </body>
 </html>
