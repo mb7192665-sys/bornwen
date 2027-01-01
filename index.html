@@ -408,7 +408,7 @@
     </form>
   </dialog>
   <div class="toast" id="toast"></div>
-    <script>
+      <script>
     const FILE_NAME = "index.html";
     const DB_URL = "https://bornwen-52a31-default-rtdb.asia-southeast1.firebasedatabase.app";
     const OWNER_PIN = "1234";
@@ -534,4 +534,463 @@
       const p = products.find(x => x.id === prodId);
       if (!p) return;
       const imgUrl = getProductImages(p)[idx];
-      const mainImg = document.getEl
+      const mainImg = document.getElementById(`main-img-${prodId}`);
+      if (mainImg) mainImg.src = imgUrl;
+      thumbEl.parentElement.querySelectorAll(".thumb-img").forEach(t => t.classList.remove("active"));
+      thumbEl.classList.add("active");
+      thumbEl.closest(".prod-card").dataset.selectedIdx = String(idx);
+      if (selectedProduct && selectedProduct.id === prodId) {
+        selectedProduct.selectedImage = imgUrl;
+        selectedProduct.selectedBundle = `फ़ोटो / बंडल #${idx + 1}`;
+        updateOrderPreviewUI();
+      }
+    }
+
+    function updateOrderPreviewUI() {
+      if (!selectedProduct) return;
+      const imgEl = document.getElementById("orderPreviewImg");
+      const lblEl = document.getElementById("selBundleLabel");
+      const urlEl = document.getElementById("selImgUrlText");
+      const selEl = document.getElementById("custBundle");
+      if (imgEl) imgEl.src = selectedProduct.selectedImage || "";
+      if (lblEl) lblEl.textContent = `चुना गया: ${selectedProduct.selectedBundle || "फ़ोटो / बंडल #1"}`;
+      if (urlEl) urlEl.textContent = selectedProduct.selectedImage || "";
+      if (selEl && selectedProduct.selectedBundle) {
+        selEl.value = selectedProduct.selectedBundle;
+      }
+    }
+
+    function syncBundleFromSelect() {
+      if (!selectedProduct) return;
+      const selEl = document.getElementById("custBundle");
+      const imgs = selectedProduct._imgs || getProductImages(selectedProduct);
+      const idx = Math.max(0, selEl.selectedIndex);
+      const chosenUrl = imgs[idx] || imgs[0] || "";
+      selectedProduct.selectedBundle = selEl.value;
+      selectedProduct.selectedImage = chosenUrl;
+      updateOrderPreviewUI();
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById("productGrid");
+      const list = activeCat === "सभी" ? products : products.filter(p => p.category === activeCat);
+      if (!list.length) {
+        grid.innerHTML = `<div class="card" style="grid-column:1/-1;">इस श्रेणी में अभी प्रोडक्ट नहीं है।</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(p => {
+        const disc = Number(p.discount || 0);
+        const price = Number(p.price || 0);
+        const onlinePrice = Math.round(price * (1 - disc / 100));
+        const imgs = getProductImages(p);
+        const manual = p.imgMode === "manual" ? 'style="object-fit:contain !important; object-position:center !important; transform:none !important; filter:none !important;"' : "";
+        const thumbs = imgs.length > 1
+          ? `<div class="thumb-strip">${imgs.map((url, i) => `<img class="thumb-img ${i === 0 ? "active" : ""}" src="${esc(url)}" alt="फ़ोटो ${i + 1}" onclick="changeCardPhoto('${esc(p.id)}', ${i}, this)" />`).join("")}</div>`
+          : "";
+        return `
+          <div class="card prod-card" data-id="${esc(p.id)}" data-selected-idx="0">
+            <div>
+              <div class="main-img-wrap">
+                ${disc > 0 ? `<span class="disc-tag">${disc}% छूट</span>` : ""}
+                <span class="brand-stamp">bornwen</span>
+                <img id="main-img-${esc(p.id)}" class="prod-img" src="${esc(imgs[0])}" alt="${esc(p.title)}" ${manual} />
+              </div>
+              ${thumbs}
+              <div class="prod-title" style="font-weight:700; margin-top:10px;">${esc(p.title)}</div>
+              <div class="sub">${esc(p.category || "General")} • bornwen • ${imgs.length} फ़ोटो/बंडल</div>
+              <div class="price-row">
+                <span class="online-price">Online: ₹${onlinePrice}</span>
+                <span class="cod-price">COD: ₹${price}</span>
+              </div>
+            </div>
+            <button class="btn" style="width:100%; margin-top:12px;" onclick="startOrder('${esc(p.id)}')">ऑर्डर करें</button>
+            ${ownerUnlocked ? `<button class="btn light" style="width:100%; margin-top:6px; border-color:#d9534f; color:#b52b27;" onclick="deleteProduct('${esc(p.id)}')">डिलीट करें</button>` : ""}
+          </div>`;
+      }).join("");
+      applyBackdrops();
+    }
+
+    function togglePaymentBox() {
+      const mode = document.getElementById("payMode").value;
+      const box = document.getElementById("onlinePayInfo");
+      const isOnline = mode.includes("Online Payment");
+      box.style.display = isOnline ? "block" : "none";
+      if (isOnline) {
+        toast("Online Payment का विकल्प चुना गया (गिनती दर्ज होगी)");
+      }
+    }
+
+    function startOrder(id) {
+      const prod = products.find(p => p.id === id);
+      if (!prod) return;
+      const imgs = getProductImages(prod);
+      const mainImgEl = document.getElementById("main-img-" + prod.id);
+      const currentSrc = mainImgEl ? mainImgEl.src : imgs[0];
+      const foundIdx = Math.max(0, imgs.findIndex(u => u === currentSrc));
+
+      selectedProduct = {
+        ...prod,
+        _imgs: imgs,
+        selectedImage: currentSrc || imgs[0] || "",
+        selectedBundle: `फ़ोटो / बंडल #${foundIdx + 1}`
+      };
+
+      document.getElementById("custSize").value = prod.category === "जूते" ? "जूता नंबर 6" : "Free Size";
+      const bundleSel = document.getElementById("custBundle");
+      bundleSel.innerHTML = imgs.map((_, i) => `<option value="फ़ोटो / बंडल #${i + 1}">फ़ोटो / बंडल #${i + 1}</option>`).join("");
+      bundleSel.selectedIndex = foundIdx;
+
+      const disc = Number(prod.discount || 0);
+      const price = Number(prod.price || 0);
+      const onlinePrice = Math.round(price * (1 - disc / 100));
+      document.getElementById("selProdName").textContent = prod.title;
+      document.getElementById("selPriceInfo").textContent = `COD कीमत: ₹${price} | Online कीमत (जल्द): ₹${onlinePrice} (${disc}% छूट)`;
+      updateOrderPreviewUI();
+
+      document.getElementById("payMode").value = "Cash on Delivery (COD)";
+      document.getElementById("orderBox").style.display = "block";
+      togglePaymentBox();
+      document.getElementById("orderBox").scrollIntoView({ behavior: "smooth" });
+    }
+          const getMyOrders = () => { try { return JSON.parse(localStorage.getItem(MY_KEY) || "[]"); } catch (e) { return []; } };
+    const saveMyOrders = ids => { try { localStorage.setItem(MY_KEY, JSON.stringify(ids.slice(-5))); } catch (e) {} };
+
+    async function submitOrder() {
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.replace(/\D/g, "").slice(-10);
+      const addr = document.getElementById("custAddr").value.trim();
+      const payMode = document.getElementById("payMode").value;
+      if (!name || !addr || !selectedProduct) { toast("कृपया नाम, नंबर और पता भरें"); return; }
+      if (!/^[6-9]\d{9}$/.test(phone)) { toast("सही 10 अंकों का मोबाइल नंबर डालें"); return; }
+      const btn = document.getElementById("orderBtn");
+      btn.disabled = true;
+      try {
+        const saved = await dbRequest("orders", "POST", {
+          product: selectedProduct.title,
+          bundle: document.getElementById("custBundle").value,
+          size: document.getElementById("custSize").value || "Free Size",
+          image: selectedProduct.selectedImage || "",
+          price: selectedProduct.price,
+          payMode,
+          onlineRequested: payMode.includes("Online Payment"),
+          name, phone, addr,
+          status: "Pending Verification",
+          delivery: "new",
+          createdAt: new Date().toLocaleString("hi-IN")
+        });
+        saveMyOrders([...getMyOrders(), saved.name]);
+        ["custName", "custPhone", "custAddr"].forEach(i => document.getElementById(i).value = "");
+        document.getElementById("orderBox").style.display = "none";
+        toast("ऑर्डर दर्ज हो गया!");
+        await renderMyOrders();
+        document.getElementById("myOrders").scrollIntoView({ behavior: "smooth" });
+      } catch (e) {
+        toast("ऑर्डर नहीं गया, दोबारा कोशिश करें");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    const STATUS_TEXT = {
+      new: "आपका ऑर्डर मिल गया है",
+      confirmed: "आपका ऑर्डर कन्फ़र्म हो गया है",
+      shipped: "आपका ऑर्डर डिलीवरी के लिए निकल गया है",
+      delivered: "आपका ऑर्डर डिलीवर हो गया है"
+    };
+
+    async function renderMyOrders() {
+      const box = document.getElementById("myOrders");
+      const found = [];
+      for (const id of getMyOrders().slice().reverse()) {
+        const o = await dbRequest(`orders/${id}`);
+        if (o) found.push({ id, ...o });
+      }
+      box.innerHTML = found.map(o => `
+        <div class="card" style="background:#E4F6EC; border-color:#1F7A4C;">
+          <strong>${STATUS_TEXT[o.delivery] || STATUS_TEXT.new}</strong>
+          <div class="sub">${esc(o.product)} • ₹${esc(o.price)}</div>
+          ${o.delivery === "delivered" ? "" : `<div style="font-size:13px; margin-top:4px;">अनुमानित डिलीवरी: 7 दिन के अंदर</div>`}
+          ${o.customerConfirmed
+            ? `<div style="font-size:13px; margin-top:4px;">आपने ऑर्डर कन्फ़र्म कर दिया है। नया स्टेटस यहीं दिखेगा।</div>`
+            : o.delivery === "delivered" ? "" : `<button class="btn" style="margin-top:8px;" onclick="confirmMyOrder('${esc(o.id)}')">ऑर्डर कन्फ़र्म करें</button>`}
+        </div>`).join("");
+    }
+
+    async function confirmMyOrder(id) {
+      try {
+        await dbRequest(`orders/${id}`, "PATCH", { customerConfirmed: true });
+        toast("ऑर्डर कन्फ़र्म हो गया");
+        await renderMyOrders();
+      } catch (e) { toast("कन्फ़र्म नहीं हुआ, दोबारा कोशिश करें"); }
+    }
+
+    function openOwnerModal() {
+      document.getElementById("pinInput").value = "";
+      document.getElementById("pinBox").showModal();
+    }
+
+    async function checkPin(e) {
+      e.preventDefault();
+      const pin = document.getElementById("pinInput").value;
+      document.getElementById("pinBox").close();
+      if (pin !== OWNER_PIN) { toast("गलत पासवर्ड"); return; }
+      ownerUnlocked = true;
+      try { window.Notification?.requestPermission(); } catch (e) {}
+      document.getElementById("ownerPanel").style.display = "block";
+      renderProducts();
+      document.getElementById("ownerPanel").scrollIntoView({ behavior: "smooth" });
+      try { await loadOrders(); } catch (e) { toast("ऑर्डर लोड नहीं हुए"); }
+    }
+
+    function closeOwner() {
+      ownerUnlocked = false;
+      orders = [];
+      knownOrderIds = null;
+      document.getElementById("ordersList").innerHTML = "";
+      document.getElementById("ownerPanel").style.display = "none";
+      renderProducts();
+    }
+
+    async function addProduct() {
+      const title = document.getElementById("pTitle").value.trim();
+      const price = Number(document.getElementById("pPrice").value || 0);
+      const images = cleanLinksList(document.getElementById("pImgs").value);
+      if (!title || !price) { toast("प्रोडक्ट का नाम और कीमत डालें"); return; }
+      const btn = document.getElementById("addBtn");
+      btn.disabled = true;
+      try {
+        await dbRequest("products", "POST", {
+          title,
+          category: document.getElementById("pCat").value,
+          price,
+          discount: Number(document.getElementById("pDisc").value || 0),
+          images,
+          image: images[0] || "",
+          imgMode: document.getElementById("pImgMode").value
+        });
+        ["pTitle", "pPrice", "pImgs"].forEach(i => document.getElementById(i).value = "");
+        toast("प्रोडक्ट लाइव हो गया!");
+        loadCloudData();
+      } catch (e) {
+        toast("प्रोडक्ट सेव नहीं हुआ");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function updateOrder(id, data, msg) {
+      try {
+        await dbRequest(`orders/${id}`, "PATCH", data);
+        toast(msg);
+        await loadOrders();
+      } catch (e) { toast("सेव नहीं हुआ"); }
+    }
+    function markPaid(id) { return updateOrder(id, { status: "Paid Verified" }, "Paid Verified मार्क हो गया"); }
+    function setDelivery(id, delivery) { return updateOrder(id, { delivery }, "स्टेटस बदल गया"); }
+
+    function copyForMeesho(id) {
+      const o = orders.find(x => x.id === id);
+      if (!o) return;
+      const txt = `Product: ${o.product}
+Bundle/Photo: ${o.bundle || "फ़ोटो / बंडल #1"}
+Size: ${o.size || "Free Size"}
+Photo Link: ${o.image || "N/A"}
+Payment: ${o.payMode} (${o.status})
+Customer: ${o.name}
+Phone: ${o.phone}
+Address: ${o.addr}`;
+      navigator.clipboard?.writeText(txt);
+      toast("Meesho के लिए ऑर्डर कॉपी हो गया!");
+    }
+
+    function renderOrders() {
+      const statBox = document.getElementById("onlineAttemptStats");
+      const onlineCount = orders.filter(o => o.onlineRequested || String(o.payMode || "").includes("Online Payment")).length;
+      if (statBox) {
+        statBox.innerHTML = `<strong>Online Payment चुनाव/प्रयास:</strong> कुल <strong>${onlineCount}</strong> ऑर्डर्स में ग्राहक ने Online Payment चुना (कुल ऑर्डर: ${orders.length}) • 10–12 प्रयास होने पर आप ऑनलाइन पेमेंट चालू कर सकते हैं।`;
+      }
+
+      const box = document.getElementById("ordersList");
+      if (!box) return;
+      if (!orders.length) {
+        box.innerHTML = `<div class="sub">अभी कोई ऑर्डर नहीं आया है।</div>`;
+        return;
+      }
+      box.innerHTML = orders.map(o => {
+        const id = esc(o.id);
+        const phone = String(o.phone || "").replace(/\D/g, "").slice(-10);
+        const sms = `sms:+91${phone}?body=${encodeURIComponent(`bornwen Store: ${STATUS_TEXT[o.delivery] || STATUS_TEXT.new} (${o.product}, ₹${o.price})`)}`;
+        return `
+        <div class="card" style="padding:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <strong>${esc(o.product)} — ₹${esc(o.price)}</strong>
+            <span class="badge ${o.status === "Paid Verified" ? "paid" : "pending"}">${esc(o.status)}</span>
+          </div>
+          <div class="sub" style="margin-top:4px;">${esc(o.bundle)} • साइज: <strong>${esc(o.size)}</strong> • ${esc(o.payMode)} • ${esc(o.createdAt)}</div>
+          ${o.image ? `<div style="margin-top:8px; display:flex; align-items:center; gap:8px;"><img src="${esc(o.image)}" style="width:48px; height:48px; object-fit:cover; border-radius:8px;" /><span class="sub" style="word-break:break-all;">${esc(o.image)}</span></div>` : ""}
+          <div style="font-size:13px; margin-top:6px;">${esc(o.name)} (${esc(o.phone)})<br/>${esc(o.addr)}</div>
+          <div style="font-size:13px; margin-top:6px; font-weight:700;">${STATUS_TEXT[o.delivery] || STATUS_TEXT.new}${o.customerConfirmed ? " • ग्राहक ने कन्फ़र्म किया ✔" : ""}</div>
+          <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn light" onclick="setDelivery('${id}','confirmed')">कन्फ़र्म</button>
+            <button class="btn light" onclick="setDelivery('${id}','shipped')">भेज दिया</button>
+            <button class="btn light" onclick="setDelivery('${id}','delivered')">डिलीवर</button>
+            <a class="btn light" style="text-decoration:none;" href="${esc(sms)}">SMS भेजें</a>
+            ${o.status !== "Paid Verified" ? `<button class="btn" onclick="markPaid('${id}')">Paid Verified</button>` : ""}
+            <button class="btn light" onclick="copyForMeesho('${id}')">Copy for Meesho</button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    async function deleteProduct(id) {
+      const p = products.find(x => x.id === id);
+      if (!confirm(`क्या "${p?.title || "यह प्रोडक्ट"}" पक्का हटाना है?`)) return;
+      try {
+        await dbRequest(`products/${id}`, "DELETE");
+        toast("प्रोडक्ट हटा दिया गया!");
+        loadCloudData();
+      } catch (e) { toast("डिलीट नहीं हुआ"); }
+    }
+
+  const applyBackdrops = (function () {
+  const cache = new Map();
+
+  function applyBackdrop(wrap, img) {
+    if (!wrap || !img) return;
+    const src = img.currentSrc || img.src;
+    if (!src) return;
+
+    if (cache.has(src)) {
+      wrap.style.background = cache.get(src);
+      return;
+    }
+
+    const probe = new Image();
+    probe.crossOrigin = "anonymous";
+    probe.onload = function () {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = 24;
+        canvas.height = 24;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(probe, 0, 0, 24, 24);
+        const data = ctx.getImageData(0, 0, 24, 24).data;
+
+        let r = 0, g = 0, b = 0, count = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          const a = data[i + 3];
+          if (a < 40) continue;
+          r += data[i];
+          g += data[i + 1];
+          b += data[i + 2];
+          count++;
+        }
+
+        if (!count) return;
+        r = Math.round(r / count);
+        g = Math.round(g / count);
+        b = Math.round(b / count);
+
+        // बहुत डार्क या बहुत सफेद रंग को थोड़ा बैलेंस करें ताकि फ़ोटो उभरकर दिखे
+        const softR = Math.min(248, Math.round(r * 0.45 + 245 * 0.55));
+        const softG = Math.min(248, Math.round(g * 0.45 + 242 * 0.55));
+        const softB = Math.min(248, Math.round(b * 0.45 + 236 * 0.55));
+
+        const bg = `radial-gradient(circle at 50% 35%, rgba(${r},${g},${b},0.22) 0%, rgb(${softR},${softG},${softB}) 78%)`;
+        cache.set(src, bg);
+        wrap.style.background = bg;
+      } catch (e) {
+        cache.set(src, "radial-gradient(circle, #ffffff 35%, #F3ECE0 100%)");
+        // CORS ब्लॉक हो तो बिना एरर के नॉर्मल बैकग्राउंड रहने दें
+        wrap.style.background = "radial-gradient(circle, #ffffff 35%, #F3ECE0 100%)";
+      }
+    };
+    probe.onerror = function () {
+      const plain = "radial-gradient(circle, #ffffff 35%, #F3ECE0 100%)";
+      cache.set(src, plain);
+      wrap.style.background = plain;
+    };
+    probe.src = src;
+  }
+
+  function run() {
+    document.querySelectorAll("#productGrid .prod-card").forEach((card) => {
+      const wrap = card.querySelector(".main-img-wrap");
+      const img = card.querySelector("img.prod-img");
+      if (wrap && img) {
+        applyBackdrop(wrap, img);
+        if (!img.dataset.bwBgBound) {
+          img.dataset.bwBgBound = "1";
+          img.addEventListener("load", () => applyBackdrop(wrap, img));
+        }
+      }
+    });
+  }
+
+  return run;
+})();
+
+    (function setupLightbox() {
+      const modal = document.createElement("div");
+      modal.id = "bwLightbox";
+      modal.innerHTML = `
+        <div id="bwLightboxBox">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+            <strong id="bwLightboxTitle" style="font-size:14px;"></strong>
+            <button id="bwLightboxClose" class="btn light" style="padding:4px 10px;">बंद करें</button>
+          </div>
+          <div id="bwLightboxImgWrap">
+            <img id="bwLightboxImg" src="" alt="Preview" />
+            <button class="bw-nav" id="bwPrev" style="left:8px;">‹</button>
+            <button class="bw-nav" id="bwNext" style="right:8px;">›</button>
+          </div>
+          <div id="bwThumbs"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:#555;">
+            <span>फ़ोटो पर दोबारा टैप करें: वापस</span>
+            <button id="bwZoomToggle" class="btn light" style="padding:4px 10px;">ज़ूम ऑन/ऑफ़</button>
+          </div>
+        </div>`;
+      document.body.appendChild(modal);
+      const $ = id => document.getElementById(id);
+      const img = $("bwLightboxImg");
+      let imgs = [], at = 0;
+      const show = i => {
+        at = (i + imgs.length) % imgs.length;
+        img.src = imgs[at];
+        img.classList.remove("zoomed");
+        $("bwThumbs").querySelectorAll("img").forEach((t, n) => t.classList.toggle("active", n === at));
+      };
+      const close = () => { img.classList.remove("zoomed"); modal.classList.remove("open"); };
+      img.onclick = close;
+      $("bwLightboxClose").onclick = close;
+      $("bwZoomToggle").onclick = () => img.classList.toggle("zoomed");
+      $("bwPrev").onclick = () => show(at - 1);
+      $("bwNext").onclick = () => show(at + 1);
+      modal.onclick = e => { if (e.target === modal) close(); };
+      document.addEventListener("click", e => {
+        const cardImg = e.target.closest("#productGrid img.prod-img");
+        if (!cardImg) return;
+        const card = cardImg.closest(".prod-card");
+        const p = products.find(x => x.id === card.dataset.id);
+        if (!p) return;
+        imgs = getProductImages(p);
+        $("bwLightboxTitle").textContent = p.title;
+        $("bwThumbs").innerHTML = imgs.length > 1 ? imgs.map(u => `<img class="thumb-img" src="${esc(u)}" alt="" />`).join("") : "";
+        $("bwThumbs").querySelectorAll("img").forEach((t, n) => t.onclick = () => show(n));
+        $("bwPrev").style.display = $("bwNext").style.display = imgs.length > 1 ? "block" : "none";
+        show(Number(card.dataset.selectedIdx || 0));
+        modal.classList.add("open");
+      });
+    })();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(err => console.log("SW registration failed:", err));
+      });
+    }
+
+    loadCloudData();
+    setInterval(loadCloudData, 8000);
+  </script>
+</body>
+</html>  
